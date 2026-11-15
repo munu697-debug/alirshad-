@@ -60,6 +60,7 @@ export interface Post {
   likes_count: number;
   read_time: string;
   published_at: string;
+  notification_sent_at?: string;
   created_at: string;
   updated_at: string;
 }

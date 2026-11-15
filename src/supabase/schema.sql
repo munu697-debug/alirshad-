@@ -41,6 +41,9 @@ CREATE TABLE IF NOT EXISTS public.issues (
 );
 
 -- 4. Posts Table
+-- Note for existing deployments:
+-- Run this in Supabase SQL editor if not already present:
+-- ALTER TABLE public.posts ADD COLUMN IF NOT EXISTS notification_sent_at TIMESTAMPTZ;
 CREATE TABLE IF NOT EXISTS public.posts (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   title TEXT NOT NULL,
@@ -59,6 +62,7 @@ CREATE TABLE IF NOT EXISTS public.posts (
   views_count INT DEFAULT 0,
   likes_count INT DEFAULT 0,
   read_time TEXT DEFAULT '5 min read',
+  notification_sent_at TIMESTAMPTZ, -- Set when newsletter broadcast is sent to prevent duplicate notifications
   published_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now()),
   created_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now()) NOT NULL,
   updated_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now()) NOT NULL

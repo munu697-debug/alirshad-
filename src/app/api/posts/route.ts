@@ -3,6 +3,7 @@ import { sanitizeArticleHtml } from "@/lib/sanitize";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
 import { getPosts, savePost } from "@/lib/db-service";
+import { sendNewArticleBroadcast } from "@/lib/email";
 
 export async function GET(req: NextRequest) {
   try {
@@ -43,6 +44,14 @@ export async function POST(req: NextRequest) {
     const slug = String(body.slug || "").trim() || `post-${Date.now()}`;
     const saved = await savePost({ ...body, slug, content: sanitizeArticleHtml(body.content) });
     revalidatePath("/", "layout");
+
+    // Asynchronously broadcast notification to active newsletter subscribers if published
+    if (saved && saved.status === "published") {
+      sendNewArticleBroadcast(saved).catch((err) => {
+        console.error("[Email Broadcast Error on POST]:", err);
+      });
+    }
+
     return NextResponse.json({ success: true, post: saved }, { status: 201 });
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });

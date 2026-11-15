@@ -3,6 +3,7 @@ import { sanitizeArticleHtml } from "@/lib/sanitize";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
 import { getPostById, savePost, deletePost } from "@/lib/db-service";
+import { sendNewArticleBroadcast } from "@/lib/email";
 
 export async function GET(
   req: NextRequest,
@@ -31,6 +32,14 @@ export async function PUT(
     const body = await req.json();
     const updated = await savePost({ ...body, ...(typeof body.content === "string" ? { content: sanitizeArticleHtml(body.content) } : {}), id });
     revalidatePath("/", "layout");
+
+    // Asynchronously broadcast notification to subscribers if published and not previously sent
+    if (updated && updated.status === "published") {
+      sendNewArticleBroadcast(updated).catch((err) => {
+        console.error("[Email Broadcast Error on PUT]:", err);
+      });
+    }
+
     return NextResponse.json({ success: true, post: updated });
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });

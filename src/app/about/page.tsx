@@ -16,7 +16,7 @@ export default function AboutPage() {
           About Al Irshad
         </h1>
 
-        <div className="prose prose-lg max-w-none text-secondary leading-loose text-justify font-sans text-sm sm:text-base space-y-6">
+        <div className="prose prose-lg max-w-none text-secondary leading-loose text-left font-sans text-sm sm:text-base space-y-6">
           <p>
             <strong>Al Irshad</strong> is a premier Malayalam digital publication dedicated to exploring reflections on culture, arts, religion, philosophy, and society. Through collective intellectual engagement, we seek to uncover and share original ideas, perspectives, and creative expressions. Beyond conventional articles, we welcome diverse literary forms that bring fresh thought and novelty to the public domain.
           </p>

@@ -122,6 +122,13 @@ body {
   color: #E62727;
 }
 
+/* Universal Link Reset - prevent browser default blue/purple links */
+a,
+a:visited {
+  color: inherit;
+  text-decoration: inherit;
+}
+
 /* Explicit Brand Crimson Accent Overrides (#E62727) */
 .text-accent,
 a.text-accent,
@@ -222,16 +229,20 @@ span.bg-accent {
 #article-main-content p,
 #article-main-content div,
 #article-main-content span:not([style*="font-size"]),
-.prose p {
+.prose,
+.prose p,
+.font-malayalam {
   text-align: left !important;
-  text-justify: auto !important;
+  text-justify: none !important;
   word-spacing: normal !important;
   letter-spacing: normal !important;
+  overflow-wrap: break-word;
 }
 
 #article-main-content p,
 .prose p {
   text-align: left !important;
+  text-justify: none !important;
   word-spacing: normal !important;
   text-indent: 1.5rem;
 }

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { clientIp, rateLimit } from "@/lib/auth";
-import { getComments, addComment } from "@/lib/db-service";
+import { getComments, addComment, getPostById } from "@/lib/db-service";
+import { sendAdminNewCommentNotification } from "@/lib/email";
 
 export async function GET(req: NextRequest) {
   try {
@@ -31,6 +32,29 @@ export async function POST(req: NextRequest) {
     }
 
     const comment = await addComment(body);
+    if (!comment) {
+      return NextResponse.json({ error: "Failed to post comment" }, { status: 500 });
+    }
+
+    // Trigger Admin Email Notification in the background (fire-and-forget, non-blocking)
+    getPostById(body.post_id)
+      .then((post) => {
+        if (post) {
+          return sendAdminNewCommentNotification({
+            postTitle: post.title,
+            postSlug: post.slug,
+            commenterName: comment.name,
+            commenterEmail: comment.email || null,
+            isAnonymous: Boolean(comment.is_anonymous),
+            commentContent: comment.content,
+            commentId: comment.id,
+          });
+        }
+      })
+      .catch((err) => {
+        console.error("[Comments] Admin email notification error:", err);
+      });
+
     return NextResponse.json({ success: true, comment }, { status: 201 });
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });

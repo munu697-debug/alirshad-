@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { clientIp, rateLimit } from "@/lib/auth";
 import { addSubscriber } from "@/lib/db-service";
+import { sendSubscriberWelcomeEmail } from "@/lib/email";
 
 export async function POST(req: NextRequest) {
   try {
@@ -9,6 +10,14 @@ export async function POST(req: NextRequest) {
     }
     const { email } = await req.json();
     const result = await addSubscriber(email);
+
+    // If successfully subscribed (and not already subscribed), send welcome email asynchronously
+    if (result.success && result.message !== "You are already subscribed!") {
+      sendSubscriberWelcomeEmail(email.toLowerCase().trim()).catch((err) => {
+        console.error("[Welcome Email Error]:", err);
+      });
+    }
+
     return NextResponse.json(result);
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });
