@@ -128,7 +128,10 @@ export async function sendAdminNewCommentNotification(params: {
 /**
  * Send welcome email to a new newsletter subscriber
  */
-export async function sendSubscriberWelcomeEmail(email: string): Promise<{ success: boolean; id?: string }> {
+export async function sendSubscriberWelcomeEmail(
+  email: string,
+  name?: string
+): Promise<{ success: boolean; id?: string }> {
   try {
     const resend = getResendClient();
     if (!resend) return { success: false };
@@ -138,6 +141,7 @@ export async function sendSubscriberWelcomeEmail(email: string): Promise<{ succe
 
     const { subject, html } = renderWelcomeSubscriberEmail({
       subscriberEmail: email,
+      subscriberName: name,
       siteUrl,
       unsubscribeUrl,
     });

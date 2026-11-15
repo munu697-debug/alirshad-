@@ -26,6 +26,7 @@ interface ArticleBroadcastParams {
 
 interface WelcomeSubscriberParams {
   subscriberEmail: string;
+  subscriberName?: string;
   siteUrl: string;
   unsubscribeUrl: string;
 }
@@ -212,55 +213,131 @@ export function renderNewArticleBroadcastEmail(params: ArticleBroadcastParams): 
 
 /**
  * Welcome Email sent to new newsletter subscribers
+ * Uses the custom Al Irshad branded layout requested
  */
 export function renderWelcomeSubscriberEmail(params: WelcomeSubscriberParams): { subject: string; html: string } {
   const subject = `Welcome to Al Irshad | സ്വാഗതം`;
+  const firstName = params.subscriberName || "Reader";
+  const siteUrl = params.siteUrl || "https://alirshad.in";
+  const unsubscribeUrl = params.unsubscribeUrl;
 
-  const body = `
-    <div style="margin-bottom: 20px;">
-      <span style="display: inline-block; background-color: #FEE8E8; color: ${BRAND_RED}; font-size: 11px; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; padding: 4px 10px; border-radius: 6px;">Subscription Confirmed</span>
-    </div>
+  const html = `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="x-apple-disable-message-reformatting" />
+    <title>${escapeHtml(subject)}</title>
+  </head>
 
-    <h1 class="title" style="margin: 0 0 16px 0; font-size: 26px; font-weight: bold; color: ${BRAND_DARK}; line-height: 1.35; font-family: Georgia, 'Times New Roman', serif;">
-      Welcome to the Al Irshad Community
-    </h1>
-
-    <p style="margin: 0 0 16px 0; font-size: 15px; color: #334155; line-height: 1.75;">
-      Thank you for subscribing to <strong>Al Irshad</strong>. You are now part of our community of readers who appreciate thoughtful writing, philosophical reflections, and cultural critiques.
-    </p>
-
-    <div style="background-color: #FFF5F5; border-left: 4px solid ${BRAND_RED}; padding: 16px 18px; border-radius: 0 8px 8px 0; margin: 24px 0;">
-      <p style="margin: 0; font-size: 14px; color: #1E293B; line-height: 1.7; font-family: Georgia, serif;">
-        "അൽ ഇർശാദ് പുതിയ ചിന്തകളും സംസ്കാരവും ചർച്ച ചെയ്യുന്ന മാസപ്പതിപ്പിലേക്ക് സ്വാഗതം."
-      </p>
-    </div>
-
-    <p style="margin: 0 0 26px 0; font-size: 14px; color: #475569; line-height: 1.7;">
-      Whenever a new issue or featured article is published, you will receive highlights directly in your inbox. No spam, ever.
-    </p>
-
-    <table role="presentation" cellpadding="0" cellspacing="0">
+  <body style="margin:0; padding:0; background-color:#f4f4f4; font-family:Arial,Helvetica,sans-serif;">
+    <table
+      role="presentation"
+      width="100%"
+      cellspacing="0"
+      cellpadding="0"
+      border="0"
+      style="background-color:#f4f4f4;"
+    >
       <tr>
-        <td>
-          <a href="${params.siteUrl}" target="_blank" style="display: inline-block; background-color: ${BRAND_RED}; color: #FFFFFF; font-size: 14px; font-weight: bold; padding: 12px 26px; border-radius: 8px; text-decoration: none;">
-            Explore Latest Stories &rarr;
-          </a>
+        <td align="center" style="padding:35px 12px;">
+          <table
+            role="presentation"
+            width="600"
+            cellspacing="0"
+            cellpadding="0"
+            border="0"
+            style="max-width:600px; width:100%; background:#ffffff; border-radius:8px; overflow:hidden;"
+          >
+            <!-- BRAND HEADER -->
+            <tr>
+              <td align="center" style="padding:35px 25px 25px;">
+                <h1 style="margin:0; color:#E62727; font-size:30px; font-weight:700; letter-spacing:1px;">AL IRSHAD</h1>
+                <p style="margin:10px 0 0; color:#777777; font-size:11px; letter-spacing:2px;">
+                  KNOWLEDGE · REFLECTION · UNDERSTANDING
+                </p>
+              </td>
+            </tr>
+
+            <!-- RED DIVIDER -->
+            <tr>
+              <td style="height:4px; background:#E62727; font-size:0; line-height:0;">&nbsp;</td>
+            </tr>
+
+            <!-- MAIN CONTENT -->
+            <tr>
+              <td style="padding:40px 35px 25px;">
+                <p style="margin:0 0 15px; color:#333333; font-size:16px;">Hello ${escapeHtml(firstName)},</p>
+
+                <h2 style="margin:0 0 20px; color:#222222; font-size:27px; line-height:1.3;">Welcome to Al Irshad!</h2>
+
+                <p style="margin:0 0 18px; color:#555555; font-size:15px; line-height:1.8;">
+                  Thank you for subscribing to Al Irshad. We're happy to have you as part of our growing reading
+                  community.
+                </p>
+
+                <p style="margin:0 0 18px; color:#555555; font-size:15px; line-height:1.8;">
+                  Our goal is to share meaningful articles, thoughtful ideas, knowledge and reflections that inspire you
+                  to learn and think deeply.
+                </p>
+
+                <p style="margin:0 0 30px; color:#555555; font-size:15px; line-height:1.8;">
+                  Stay connected with us and look forward to receiving our latest articles and updates directly in your
+                  inbox.
+                </p>
+
+                <!-- CTA BUTTON -->
+                <table role="presentation" cellspacing="0" cellpadding="0" border="0" align="center">
+                  <tr>
+                    <td align="center" bgcolor="#E62727" style="border-radius:5px;">
+                      <a
+                        href="${siteUrl}"
+                        style="display:inline-block; padding:15px 32px; color:#ffffff; font-size:14px; font-weight:bold; text-decoration:none;"
+                      >
+                        Explore Al Irshad
+                      </a>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+            <!-- SIGNATURE -->
+            <tr>
+              <td style="padding:10px 35px 35px;">
+                <p style="margin:0 0 8px; color:#555555; font-size:14px; line-height:1.7;">Warm regards,</p>
+                <p style="margin:0; color:#222222; font-size:15px; font-weight:bold;">Team Al Irshad</p>
+                <a href="${siteUrl}" style="color:#E62727; font-size:13px; text-decoration:none;">
+                  ${siteUrl.replace(/^https?:\/\//, '')}
+                </a>
+              </td>
+            </tr>
+
+            <!-- FOOTER -->
+            <tr>
+              <td align="center" style="background:#fafafa; padding:25px 25px; border-top:1px solid #eeeeee;">
+                <p style="margin:0 0 10px; color:#777777; font-size:12px; line-height:1.7;">
+                  Thank you for being part of Al Irshad.
+                </p>
+
+                <p style="margin:0 0 12px; color:#999999; font-size:11px;">© 2026 Al Irshad. All rights reserved.</p>
+
+                <p style="margin:0; font-size:11px;">
+                  <a href="${siteUrl}" style="color:#E62727; text-decoration:none;">Visit Website</a>
+                  &nbsp; | &nbsp;
+                  <a href="${unsubscribeUrl}" style="color:#777777; text-decoration:underline;">Unsubscribe</a>
+                </p>
+              </td>
+            </tr>
+          </table>
         </td>
       </tr>
     </table>
-  `;
-
-  const footer = `
-    <p style="margin: 0 0 8px 0;"><strong>Al Irshad Monthly Magazine</strong></p>
-    <p style="margin: 0 0 12px 0;">Sent to ${escapeHtml(params.subscriberEmail)}.</p>
-    <p style="margin: 0;">
-      <a href="${params.unsubscribeUrl}" style="color: #94A3B8; text-decoration: underline;">Unsubscribe</a> &bull;
-      <a href="${params.siteUrl}" style="color: #94A3B8; text-decoration: underline;">Visit Website</a>
-    </p>
-  `;
+  </body>
+</html>`;
 
   return {
     subject,
-    html: emailLayout(subject, body, footer),
+    html,
   };
 }
