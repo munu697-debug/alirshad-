@@ -139,6 +139,31 @@ export async function sendSubscriberWelcomeEmail(
     const siteUrl = getSiteUrl();
     const unsubscribeUrl = await getUnsubscribeUrl(email);
 
+    const from = getSenderEmail();
+    const firstName = name || "Reader";
+
+    // Attempt to send using the Resend Dashboard Template alias (al-irshad-newsletter-welcome)
+    const templateResult = await (resend.emails.send as any)({
+      from,
+      to: [email],
+      template: {
+        id: "al-irshad-newsletter-welcome",
+        variables: {
+          FIRST_NAME: firstName,
+          UNSUBSCRIBE_URL: unsubscribeUrl,
+        },
+      },
+      headers: {
+        "List-Unsubscribe": `<${unsubscribeUrl}>`,
+        "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+      },
+    });
+
+    if (!templateResult.error && templateResult.data?.id) {
+      return { success: true, id: templateResult.data.id };
+    }
+
+    // Fallback to locally rendered HTML template if dashboard template fails
     const { subject, html } = renderWelcomeSubscriberEmail({
       subscriberEmail: email,
       subscriberName: name,
@@ -146,7 +171,6 @@ export async function sendSubscriberWelcomeEmail(
       unsubscribeUrl,
     });
 
-    const from = getSenderEmail();
     const data = await resend.emails.send({
       from,
       to: [email],
