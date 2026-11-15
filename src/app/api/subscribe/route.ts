@@ -11,11 +11,13 @@ export async function POST(req: NextRequest) {
     const { email } = await req.json();
     const result = await addSubscriber(email);
 
-    // If successfully subscribed (and not already subscribed), send welcome email asynchronously
+    // If successfully subscribed (and not already subscribed), send welcome email
     if (result.success && result.message !== "You are already subscribed!") {
-      sendSubscriberWelcomeEmail(email.toLowerCase().trim()).catch((err) => {
+      try {
+        await sendSubscriberWelcomeEmail(email.toLowerCase().trim());
+      } catch (err) {
         console.error("[Welcome Email Error]:", err);
-      });
+      }
     }
 
     return NextResponse.json(result);

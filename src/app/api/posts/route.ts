@@ -45,11 +45,13 @@ export async function POST(req: NextRequest) {
     const saved = await savePost({ ...body, slug, content: sanitizeArticleHtml(body.content) });
     revalidatePath("/", "layout");
 
-    // Asynchronously broadcast notification to active newsletter subscribers if published
+    // Broadcast notification to active newsletter subscribers if published
     if (saved && saved.status === "published") {
-      sendNewArticleBroadcast(saved).catch((err) => {
+      try {
+        await sendNewArticleBroadcast(saved);
+      } catch (err) {
         console.error("[Email Broadcast Error on POST]:", err);
-      });
+      }
     }
 
     return NextResponse.json({ success: true, post: saved }, { status: 201 });

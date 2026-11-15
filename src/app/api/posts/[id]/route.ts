@@ -33,11 +33,13 @@ export async function PUT(
     const updated = await savePost({ ...body, ...(typeof body.content === "string" ? { content: sanitizeArticleHtml(body.content) } : {}), id });
     revalidatePath("/", "layout");
 
-    // Asynchronously broadcast notification to subscribers if published and not previously sent
+    // Broadcast notification to subscribers if published and not previously sent
     if (updated && updated.status === "published") {
-      sendNewArticleBroadcast(updated).catch((err) => {
+      try {
+        await sendNewArticleBroadcast(updated);
+      } catch (err) {
         console.error("[Email Broadcast Error on PUT]:", err);
-      });
+      }
     }
 
     return NextResponse.json({ success: true, post: updated });

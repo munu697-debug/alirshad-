@@ -453,7 +453,8 @@ export async function incrementViews(postId: string): Promise<number> {
 }
 
 export async function addSubscriber(email: string): Promise<{ success: boolean; message: string }> {
-  if (!email || !email.includes('@')) {
+  const normalizedEmail = (email || '').toLowerCase().trim();
+  if (!normalizedEmail || !normalizedEmail.includes('@')) {
     return { success: false, message: 'Invalid email address' };
   }
 
@@ -462,20 +463,22 @@ export async function addSubscriber(email: string): Promise<{ success: boolean; 
   }
 
   try {
-    const supabase = await createClient();
+    const supabase = createAdminClient();
     const { error } = await supabase
       .from('subscribers')
-      .insert({ email, status: 'active' });
+      .insert({ email: normalizedEmail, status: 'active' });
 
     if (error) {
       if (error.code === '23505') {
         return { success: true, message: 'You are already subscribed!' };
       }
-      return { success: false, message: 'Subscription failed. Please try again.' };
+      console.error('addSubscriber database error:', error);
+      return { success: false, message: 'Subscription failed: ' + error.message };
     }
     return { success: true, message: 'Thank you for subscribing to Al Irshad!' };
-  } catch {
-    return { success: false, message: 'An error occurred. Please try again.' };
+  } catch (err: any) {
+    console.error('addSubscriber exception:', err);
+    return { success: false, message: err?.message || 'An error occurred. Please try again.' };
   }
 }
 

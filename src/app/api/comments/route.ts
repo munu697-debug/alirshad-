@@ -36,24 +36,23 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Failed to post comment" }, { status: 500 });
     }
 
-    // Trigger Admin Email Notification in the background (fire-and-forget, non-blocking)
-    getPostById(body.post_id)
-      .then((post) => {
-        if (post) {
-          return sendAdminNewCommentNotification({
-            postTitle: post.title,
-            postSlug: post.slug,
-            commenterName: comment.name,
-            commenterEmail: comment.email || null,
-            isAnonymous: Boolean(comment.is_anonymous),
-            commentContent: comment.content,
-            commentId: comment.id,
-          });
-        }
-      })
-      .catch((err) => {
-        console.error("[Comments] Admin email notification error:", err);
-      });
+    // Trigger Admin Email Notification (ensures Vercel serverless functions complete delivery)
+    try {
+      const post = await getPostById(body.post_id);
+      if (post) {
+        await sendAdminNewCommentNotification({
+          postTitle: post.title,
+          postSlug: post.slug,
+          commenterName: comment.name,
+          commenterEmail: comment.email || null,
+          isAnonymous: Boolean(comment.is_anonymous),
+          commentContent: comment.content,
+          commentId: comment.id,
+        });
+      }
+    } catch (err) {
+      console.error("[Comments] Admin email notification error:", err);
+    }
 
     return NextResponse.json({ success: true, comment }, { status: 201 });
   } catch (error: any) {
