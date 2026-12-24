@@ -274,45 +274,64 @@ export async function saveIssue(issueData: Partial<Issue>): Promise<Issue | null
         .neq('id', issueData.id || '00000000-0000-0000-0000-000000000000');
     }
 
+    const basePayload = {
+      title: issueData.title,
+      slug: issueData.slug,
+      cover_image: issueData.cover_image,
+      edition_label: issueData.edition_label || 'PACKET EDITION',
+      description: issueData.description || null,
+      published_date: issueData.published_date || new Date().toISOString().split('T')[0],
+      is_published: issueData.is_published ?? true,
+      is_latest: issueData.is_latest ?? false,
+      display_order: issueData.display_order ?? 0,
+    };
+
+    const fullPayload = {
+      ...basePayload,
+      pdf_url: issueData.pdf_url || null,
+      flipbook_url: issueData.flipbook_url || null,
+    };
+
     if (issueData.id) {
-      const { data, error } = await supabase
+      const updatePayload = { ...fullPayload, updated_at: new Date().toISOString() };
+      let { data, error } = await supabase
         .from('issues')
-        .update({
-          title: issueData.title,
-          slug: issueData.slug,
-          cover_image: issueData.cover_image,
-          edition_label: issueData.edition_label,
-          description: issueData.description,
-          published_date: issueData.published_date,
-          is_published: issueData.is_published ?? true,
-          is_latest: issueData.is_latest ?? false,
-          display_order: issueData.display_order ?? 0,
-          updated_at: new Date().toISOString(),
-        })
+        .update(updatePayload)
         .eq('id', issueData.id)
         .select()
         .single();
+
+      if (error && /pdf_url|flipbook_url/i.test(error.message)) {
+        const retry = await supabase
+          .from('issues')
+          .update({ ...basePayload, updated_at: new Date().toISOString() })
+          .eq('id', issueData.id)
+          .select()
+          .single();
+        data = retry.data;
+        error = retry.error;
+      }
 
       if (error) {
         throw new Error('Could not update issue: ' + error.message);
       }
       return data as Issue;
     } else {
-      const { data, error } = await supabase
+      let { data, error } = await supabase
         .from('issues')
-        .insert({
-          title: issueData.title,
-          slug: issueData.slug,
-          cover_image: issueData.cover_image,
-          edition_label: issueData.edition_label || 'PACKET EDITION',
-          description: issueData.description || null,
-          published_date: issueData.published_date || new Date().toISOString().split('T')[0],
-          is_published: issueData.is_published ?? true,
-          is_latest: issueData.is_latest ?? false,
-          display_order: issueData.display_order ?? 0,
-        })
+        .insert(fullPayload)
         .select()
         .single();
+
+      if (error && /pdf_url|flipbook_url/i.test(error.message)) {
+        const retry = await supabase
+          .from('issues')
+          .insert(basePayload)
+          .select()
+          .single();
+        data = retry.data;
+        error = retry.error;
+      }
 
       if (error) {
         throw new Error('Could not create issue: ' + error.message);

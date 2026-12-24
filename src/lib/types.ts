@@ -28,6 +28,8 @@ export interface Issue {
   edition_label?: string;
   description?: string;
   published_date?: string;
+  pdf_url?: string;
+  flipbook_url?: string;
   is_published: boolean;
   is_latest?: boolean;
   display_order?: number;

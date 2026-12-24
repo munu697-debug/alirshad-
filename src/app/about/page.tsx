@@ -18,11 +18,11 @@ export default function AboutPage() {
 
         <div className="prose prose-lg max-w-none text-secondary leading-loose text-left font-sans text-sm sm:text-base space-y-6">
           <p>
-            <strong>Al Irshad</strong> is a premier Malayalam digital publication dedicated to exploring reflections on culture, arts, religion, philosophy, and society. Through collective intellectual engagement, we seek to uncover and share original ideas, perspectives, and creative expressions. Beyond conventional articles, we welcome diverse literary forms that bring fresh thought and novelty to the public domain.
+            Published by the Department of Civilizational Studies, MIC Darul Irshad Academy, Chattanchal, the magazine is a platform dedicated to documenting heritage, preserving cultural narratives, and developing students’ writing skills. It explores diverse dimensions of culture, arts, religion, philosophy, history, and society. Through documentation, research, and creative writing, it encourages students to engage with their civilizational roots, critically examine contemporary realities, and express original ideas with intellectual depth and literary creativity.
           </p>
 
-          <p>
-            <strong>Al Irshad</strong> serves as a space for original thought, critical reflection, and creative expression. Rooted in intellectual inquiry, we value ideas shaped by depth, authenticity, and nuanced understanding.
+          <p className="font-medium text-primary">
+            By Civilizational Department, Darul Irshad Academy, Chattanchal
           </p>
 
           <div className="my-10 p-6 bg-surface rounded-2xl border border-gray-100">

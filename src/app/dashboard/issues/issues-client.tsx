@@ -37,6 +37,8 @@ export function IssuesClient({ initialIssues }: IssuesClientProps) {
   const [editionLabel, setEditionLabel] = useState("PACKET EDITION");
   const [publishedDate, setPublishedDate] = useState(new Date().toISOString().split("T")[0]);
   const [description, setDescription] = useState("");
+  const [flipbookUrl, setFlipbookUrl] = useState("");
+  const [pdfUrl, setPdfUrl] = useState("");
   const [isPublished, setIsPublished] = useState(true);
   const [isLatest, setIsLatest] = useState(false);
 
@@ -48,6 +50,8 @@ export function IssuesClient({ initialIssues }: IssuesClientProps) {
     setEditionLabel("PACKET EDITION");
     setPublishedDate(new Date().toISOString().split("T")[0]);
     setDescription("");
+    setFlipbookUrl("");
+    setPdfUrl("");
     setIsPublished(true);
     setIsLatest(false);
   };
@@ -65,6 +69,8 @@ export function IssuesClient({ initialIssues }: IssuesClientProps) {
     setEditionLabel(issue.edition_label || "PACKET EDITION");
     setPublishedDate(issue.published_date ? issue.published_date.split("T")[0] : new Date().toISOString().split("T")[0]);
     setDescription(issue.description || "");
+    setFlipbookUrl(issue.flipbook_url || "");
+    setPdfUrl(issue.pdf_url || "");
     setIsPublished(issue.is_published);
     setIsLatest(Boolean(issue.is_latest));
     setIsModalOpen(true);
@@ -93,6 +99,8 @@ export function IssuesClient({ initialIssues }: IssuesClientProps) {
       edition_label: editionLabel.trim() || "PACKET EDITION",
       published_date: publishedDate,
       description: description.trim(),
+      flipbook_url: flipbookUrl.trim() || undefined,
+      pdf_url: pdfUrl.trim() || undefined,
       is_published: isPublished,
       is_latest: isLatest,
     };
@@ -404,6 +412,34 @@ export function IssuesClient({ initialIssues }: IssuesClientProps) {
                   placeholder="Brief note about the central theme or feature of this edition..."
                   className="w-full px-3 py-2 text-xs bg-white border border-gray-200 rounded-xl focus:outline-none focus:border-accent resize-none"
                 />
+              </div>
+
+              {/* Flipbook & PDF URLs */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-primary mb-1">
+                    Flipbook URL (Optional)
+                  </label>
+                  <input
+                    type="url"
+                    value={flipbookUrl}
+                    onChange={(e) => setFlipbookUrl(e.target.value)}
+                    placeholder="https://heyzine.com/flip-book/..."
+                    className="w-full px-3 py-2 text-xs bg-white border border-gray-200 rounded-xl focus:outline-none focus:border-accent"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-primary mb-1">
+                    PDF Download URL (Optional)
+                  </label>
+                  <input
+                    type="url"
+                    value={pdfUrl}
+                    onChange={(e) => setPdfUrl(e.target.value)}
+                    placeholder="https://.../issue.pdf"
+                    className="w-full px-3 py-2 text-xs bg-white border border-gray-200 rounded-xl focus:outline-none focus:border-accent"
+                  />
+                </div>
               </div>
 
               {/* Toggles */}

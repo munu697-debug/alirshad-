@@ -33,6 +33,8 @@ CREATE TABLE IF NOT EXISTS public.issues (
   edition_label TEXT DEFAULT 'Pocket Edition',
   description TEXT,
   published_date TEXT,
+  pdf_url TEXT,
+  flipbook_url TEXT,
   is_published BOOLEAN DEFAULT true,
   is_latest BOOLEAN DEFAULT false,
   display_order INT DEFAULT 0,

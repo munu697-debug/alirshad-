@@ -2,7 +2,8 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getIssueBySlug, getPosts } from "@/lib/db-service";
 import { ArticleCard } from "@/components/article-card";
-import { Calendar, Layers, ArrowLeft, BookOpen, Share2 } from "lucide-react";
+import { IssueActions } from "@/components/issue-actions";
+import { ArrowLeft, BookOpen } from "lucide-react";
 import type { Metadata } from "next";
 
 interface IssuePageProps {
@@ -72,75 +73,73 @@ export default async function IssueDetailPage({ params }: IssuePageProps) {
         </div>
       </div>
 
-      {/* Top Issue Presentation Area (Matching User Image 4) */}
-      <section className="bg-[#FAF9F5] border-b border-gray-200/70 py-12 md:py-16">
+      {/* Top Issue Presentation Area (thepulse.depox.in/magazines/issue-8 editorial style) */}
+      <section className="bg-[#FAF7F0] border-b border-black/10 py-10 sm:py-14 md:py-20">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-14 items-center">
             
             {/* 3D Magazine Cover Presentation (Left Column) */}
             <div className="md:col-span-5 flex justify-center md:justify-end">
               <div className="relative group perspective-1000">
-                {/* 3D Cover Book Shadow Effect */}
-                <div className="relative w-64 sm:w-72 aspect-[3/4] rounded-r-lg rounded-l-xs overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.30)] ring-1 ring-black/10 bg-neutral-900 transition-transform duration-500 group-hover:scale-[1.02]">
+                <div className="relative w-56 sm:w-64 md:w-72 aspect-[3/4] overflow-hidden shadow-[0_24px_60px_rgba(0,0,0,0.25)] ring-1 ring-black/10 bg-neutral-900 transition-transform duration-500 group-hover:scale-[1.02]">
                   <img
                     src={issue.cover_image}
                     alt={issue.title}
                     className="w-full h-full object-cover"
                   />
                   {/* Spine Highlight Shadow */}
-                  <div className="absolute inset-y-0 left-0 w-4 bg-gradient-to-r from-black/40 via-black/10 to-transparent pointer-events-none" />
+                  <div className="absolute inset-y-0 left-0 w-3 bg-gradient-to-r from-black/40 via-black/10 to-transparent pointer-events-none" />
                   {/* Subtle glossy sheen */}
                   <div className="absolute inset-0 bg-gradient-to-tr from-black/20 via-transparent to-white/10 pointer-events-none" />
                 </div>
               </div>
             </div>
 
-            {/* Issue Metadata & Details (Right Column, Matching Image 4) */}
-            <div className="md:col-span-7 space-y-5 text-left">
+            {/* Issue Metadata & Details (Right Column) */}
+            <div className="md:col-span-7 space-y-5 sm:space-y-6 text-left">
               <div>
-                <span className="text-xs sm:text-sm font-bold tracking-widest uppercase text-accent block mb-2">
+                <span className="text-[11px] sm:text-xs font-semibold tracking-[0.2em] uppercase text-accent block mb-2">
                   {issue.edition_label || "PACKET EDITION"}
                 </span>
-                <h1 className="text-3xl sm:text-5xl font-bold font-sans text-primary tracking-tight">
+                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold font-serif text-[#111111] tracking-tight leading-[1.15]">
                   {issue.title}
                 </h1>
               </div>
 
               {issue.description && (
-                <p className="text-sm sm:text-base font-serif text-secondary leading-relaxed max-w-xl">
+                <p className="text-base sm:text-[17px] font-sans font-light text-[#4A463F] leading-relaxed max-w-xl">
                   {issue.description}
                 </p>
               )}
 
-              {/* Two Column Issue / Published Metadata (Matching Image 4) */}
-              <div className="grid grid-cols-2 gap-6 pt-4 border-t border-gray-200/80 max-w-md">
+              {/* Two Column Issue / Published Metadata */}
+              <div className="grid grid-cols-2 gap-6 pt-4 border-t border-black/10 max-w-md">
                 <div>
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-muted block mb-1">
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6B655D] block mb-1">
                     ISSUE
                   </span>
-                  <p className="text-sm font-semibold text-primary">
+                  <p className="text-sm font-semibold text-[#111111]">
                     {issue.title}
                   </p>
                 </div>
                 <div>
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-muted block mb-1">
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6B655D] block mb-1">
                     PUBLISHED
                   </span>
-                  <p className="text-sm font-semibold text-primary">
+                  <p className="text-sm font-semibold text-[#111111]">
                     {formattedPublished}
                   </p>
                 </div>
               </div>
 
-              {/* Action buttons */}
-              <div className="flex flex-wrap items-center gap-3 pt-3">
-                <a
-                  href="#articles"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-accent hover:bg-accent-hover text-white text-xs font-semibold shadow-royal hover:shadow-lg transition-all"
-                >
-                  <BookOpen className="w-4 h-4" />
-                  <span>ലേഖനങ്ങൾ വായിക്കുക (Browse Articles)</span>
-                </a>
+              {/* Flipbook & PDF Action buttons */}
+              <div className="pt-2">
+                <IssueActions
+                  title={issue.title}
+                  slug={issue.slug}
+                  flipbookUrl={issue.flipbook_url}
+                  pdfUrl={issue.pdf_url}
+                />
               </div>
             </div>
 
