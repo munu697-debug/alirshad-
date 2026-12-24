@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BookOpen, Calendar, ArrowRight, Layers } from "lucide-react";
-import { getIssues } from "@/lib/db-service";
+import { getIssues, getPosts } from "@/lib/db-service";
+import { sanitizeArticleHtml } from "@/lib/sanitize";
 import { IssueActions } from "@/components/issue-actions";
 import type { Metadata } from "next";
 
@@ -14,6 +15,40 @@ export const revalidate = 60;
 export default async function IssuesPage() {
   const issues = await getIssues({ publishedOnly: true });
   const latestIssue = issues.find((i) => i.is_latest) || (issues.length > 0 ? issues[0] : null);
+
+  let latestFlipbookPosts: Array<{
+    id: string;
+    title: string;
+    slug: string;
+    excerpt: string;
+    content: string;
+    featured_image: string;
+    author_name: string;
+    category_name?: string;
+    is_cover_story?: boolean;
+    read_time: string;
+    published_at: string;
+  }> = [];
+
+  if (latestIssue) {
+    const rawPosts = await getPosts({ issueId: latestIssue.id, status: "published" });
+    const cover = rawPosts.find((p) => p.is_cover_story) || (rawPosts.length > 0 ? rawPosts[0] : null);
+    const rest = cover ? rawPosts.filter((p) => p.id !== cover.id) : rawPosts;
+    const ordered = cover ? [cover, ...rest] : rest;
+    latestFlipbookPosts = ordered.map((p) => ({
+      id: p.id,
+      title: p.title,
+      slug: p.slug,
+      excerpt: p.excerpt,
+      content: sanitizeArticleHtml(p.content),
+      featured_image: p.featured_image,
+      author_name: p.author_name,
+      category_name: p.category_name,
+      is_cover_story: p.id === cover?.id,
+      read_time: p.read_time,
+      published_at: p.published_at,
+    }));
+  }
 
   return (
     <div className="animate-fade-in">
@@ -93,6 +128,16 @@ export default async function IssuesPage() {
                     flipbookUrl={latestIssue.flipbook_url}
                     pdfUrl={latestIssue.pdf_url}
                     fallbackHref={`/issue/${latestIssue.slug}`}
+                    issue={{
+                      id: latestIssue.id,
+                      title: latestIssue.title,
+                      slug: latestIssue.slug,
+                      cover_image: latestIssue.cover_image,
+                      edition_label: latestIssue.edition_label,
+                      description: latestIssue.description,
+                      published_date: latestIssue.published_date,
+                    }}
+                    posts={latestFlipbookPosts}
                   />
                 </div>
               </div>

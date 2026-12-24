@@ -342,3 +342,53 @@ span.bg-accent {
   margin: 2rem 0;
   box-shadow: 0 10px 25px -5px rgba(230, 39, 39, 0.08);
 }
+
+/* Interactive Flipbook Magazine Page Typography */
+.flipbook-stage {
+  --pw: 480px;
+  --ph: calc(var(--pw) * 1.4);
+}
+
+.flipbook-prose {
+  font-size: max(13px, calc(var(--pw) * 0.03));
+}
+
+.flipbook-prose p {
+  margin-bottom: calc(var(--pw) * 0.02);
+  line-height: 1.72;
+  text-indent: calc(var(--pw) * 0.032);
+}
+
+.flipbook-prose img {
+  margin: calc(var(--pw) * 0.02) 0;
+  border-radius: 0.5rem;
+  max-height: calc(var(--ph) * 0.34);
+  width: 100%;
+  object-fit: cover;
+}
+
+.flipbook-prose blockquote {
+  margin: calc(var(--pw) * 0.02) 0;
+  padding: calc(var(--pw) * 0.02) calc(var(--pw) * 0.03);
+}
+
+.flipbook-dropcap p:first-of-type {
+  text-indent: 0;
+}
+
+.flipbook-dropcap p:first-of-type::first-letter {
+  float: left;
+  font-size: 2.6em;
+  line-height: 0.85;
+  padding-right: 0.14em;
+  padding-top: 0.06em;
+  font-weight: 700;
+  color: #111111;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flipbook-stage * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

@@ -4,14 +4,19 @@ import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { X, ExternalLink, Download, BookOpen } from "lucide-react";
+import { MagazineFlipbook } from "@/components/magazine-flipbook";
+import type { FlipbookIssue, FlipbookPost } from "@/lib/flipbook-paginator";
 
 interface IssueActionsProps {
   title: string;
   slug: string;
   flipbookUrl?: string | null;
   pdfUrl?: string | null;
-  /** On /issues list page, fall back to the issue detail page when no flipbook/PDF URL is set */
+  /** On /issues list page, fall back to the issue detail page when no flipbook/PDF URL or articles are set */
   fallbackHref?: string;
+  /** Issue metadata & sanitized posts for the built-in interactive Flipbook Reader */
+  issue?: FlipbookIssue;
+  posts?: FlipbookPost[];
 }
 
 export function IssueActions({
@@ -20,26 +25,33 @@ export function IssueActions({
   flipbookUrl,
   pdfUrl,
   fallbackHref,
+  issue,
+  posts,
 }: IssueActionsProps) {
-  const [isReaderOpen, setIsReaderOpen] = useState(false);
+  const [isIframeOpen, setIsIframeOpen] = useState(false);
+  const [isFlipbookOpen, setIsFlipbookOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
   const readerUrl = flipbookUrl?.trim() || pdfUrl?.trim() || "";
   const cleanPdfUrl = pdfUrl?.trim() || "";
+  const hasInteractiveArticles = Boolean(issue && posts && posts.length > 0);
+  const canOpenReader = hasInteractiveArticles || Boolean(readerUrl);
 
   useEffect(() => {
-    if (!isReaderOpen) return;
+    if (!isIframeOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setIsReaderOpen(false);
+      if (e.key === "Escape") setIsIframeOpen(false);
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isReaderOpen]);
+  }, [isIframeOpen]);
 
   const handleFlipbookClick = () => {
     setNotice(null);
-    if (readerUrl) {
-      setIsReaderOpen(true);
+    if (hasInteractiveArticles) {
+      setIsFlipbookOpen(true);
+    } else if (readerUrl) {
+      setIsIframeOpen(true);
     } else {
       const articlesEl = document.getElementById("articles");
       if (articlesEl) {
@@ -63,7 +75,7 @@ export function IssueActions({
   return (
     <div className="space-y-3">
       <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 sm:gap-4">
-        {!readerUrl && fallbackHref ? (
+        {!canOpenReader && fallbackHref ? (
           <Link href={fallbackHref} className={flipbookButtonClasses}>
             <span>READ AS FLIPBOOK</span>
           </Link>
@@ -104,7 +116,18 @@ export function IssueActions({
         </p>
       )}
 
-      {isReaderOpen &&
+      {hasInteractiveArticles && issue && posts && (
+        <MagazineFlipbook
+          isOpen={isFlipbookOpen}
+          onClose={() => setIsFlipbookOpen(false)}
+          issue={issue}
+          posts={posts}
+          pdfUrl={pdfUrl}
+          externalFlipbookUrl={flipbookUrl}
+        />
+      )}
+
+      {isIframeOpen &&
         readerUrl &&
         typeof document !== "undefined" &&
         createPortal(
@@ -147,7 +170,7 @@ export function IssueActions({
                 </a>
                 <button
                   type="button"
-                  onClick={() => setIsReaderOpen(false)}
+                  onClick={() => setIsIframeOpen(false)}
                   className="p-2 text-white/70 hover:text-white hover:bg-white/10 transition-colors"
                   aria-label="Close reader"
                 >

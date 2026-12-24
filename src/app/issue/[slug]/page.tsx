@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getIssueBySlug, getPosts } from "@/lib/db-service";
+import { sanitizeArticleHtml } from "@/lib/sanitize";
 import { ArticleCard } from "@/components/article-card";
 import { IssueActions } from "@/components/issue-actions";
 import { ArrowLeft, BookOpen } from "lucide-react";
@@ -47,6 +48,31 @@ export default async function IssueDetailPage({ params }: IssuePageProps) {
 
   const coverStory = issuePosts.find((p) => p.is_cover_story) || (issuePosts.length > 0 ? issuePosts[0] : null);
   const remainingPosts = coverStory ? issuePosts.filter((p) => p.id !== coverStory.id) : issuePosts;
+
+  const orderedPosts = coverStory ? [coverStory, ...remainingPosts] : remainingPosts;
+  const flipbookPosts = orderedPosts.map((p) => ({
+    id: p.id,
+    title: p.title,
+    slug: p.slug,
+    excerpt: p.excerpt,
+    content: sanitizeArticleHtml(p.content),
+    featured_image: p.featured_image,
+    author_name: p.author_name,
+    category_name: p.category_name,
+    is_cover_story: p.id === coverStory?.id,
+    read_time: p.read_time,
+    published_at: p.published_at,
+  }));
+
+  const flipbookIssue = {
+    id: issue.id,
+    title: issue.title,
+    slug: issue.slug,
+    cover_image: issue.cover_image,
+    edition_label: issue.edition_label,
+    description: issue.description,
+    published_date: issue.published_date,
+  };
 
   const formattedPublished = issue.published_date
     ? new Date(issue.published_date).toLocaleDateString("en-US", {
@@ -139,6 +165,8 @@ export default async function IssueDetailPage({ params }: IssuePageProps) {
                   slug={issue.slug}
                   flipbookUrl={issue.flipbook_url}
                   pdfUrl={issue.pdf_url}
+                  issue={flipbookIssue}
+                  posts={flipbookPosts}
                 />
               </div>
             </div>
