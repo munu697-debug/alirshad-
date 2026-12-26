@@ -21,6 +21,8 @@
     "@tiptap/starter-kit": "^2.11.5",
     "cloudinary": "^2.5.1",
     "clsx": "^2.1.1",
+    "html-to-image": "^2.3.7",
+    "jspdf": "^4.2.1",
     "lucide-react": "^0.475.0",
     "next": "^15.1.7",
     "page-flip": "^2.0.7",

@@ -31,9 +31,9 @@ interface WelcomeSubscriberParams {
   unsubscribeUrl: string;
 }
 
-const BRAND_RED = "#E62727";
-const BRAND_DARK = "#111827";
-const BRAND_BG = "#F8FAFC";
+const BRAND_RED = "#B6774C";
+const BRAND_DARK = "#452003";
+const BRAND_BG = "#FAF2E7";
 
 function emailLayout(title: string, bodyContent: string, footerContent?: string): string {
   return `<!DOCTYPE html>
@@ -111,7 +111,7 @@ export function renderAdminCommentNotificationEmail(params: AdminCommentParams):
 
   const body = `
     <div style="margin-bottom: 20px;">
-      <span style="display: inline-block; background-color: #FEE8E8; color: ${BRAND_RED}; font-size: 11px; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; padding: 4px 10px; rounded-radius: 6px;">New Reader Response</span>
+      <span style="display: inline-block; background-color: #F3E2D3; color: ${BRAND_RED}; font-size: 11px; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; padding: 4px 10px; rounded-radius: 6px;">New Reader Response</span>
     </div>
 
     <h1 class="title" style="margin: 0 0 16px 0; font-size: 24px; font-weight: bold; color: ${BRAND_DARK}; line-height: 1.35;">
@@ -158,7 +158,7 @@ export function renderNewArticleBroadcastEmail(params: ArticleBroadcastParams): 
   const body = `
     ${params.categoryName ? `
       <div style="margin-bottom: 16px;">
-        <span style="display: inline-block; background-color: #FEE8E8; color: ${BRAND_RED}; font-size: 11px; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; padding: 4px 10px; border-radius: 6px;">
+        <span style="display: inline-block; background-color: #F3E2D3; color: ${BRAND_RED}; font-size: 11px; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; padding: 4px 10px; border-radius: 6px;">
           ${escapeHtml(params.categoryName)}
         </span>
       </div>
@@ -252,16 +252,16 @@ export function renderWelcomeSubscriberEmail(params: WelcomeSubscriberParams): {
             <!-- BRAND HEADER -->
             <tr>
               <td align="center" style="padding:35px 25px 25px;">
-                <h1 style="margin:0; color:#E62727; font-size:30px; font-weight:700; letter-spacing:1px;">AL IRSHAD</h1>
+                <h1 style="margin:0; color:#B6774C; font-size:30px; font-weight:700; letter-spacing:1px;">AL IRSHAD</h1>
                 <p style="margin:10px 0 0; color:#777777; font-size:11px; letter-spacing:2px;">
                   KNOWLEDGE · REFLECTION · UNDERSTANDING
                 </p>
               </td>
             </tr>
 
-            <!-- RED DIVIDER -->
+            <!-- BRAND DIVIDER -->
             <tr>
-              <td style="height:4px; background:#E62727; font-size:0; line-height:0;">&nbsp;</td>
+              <td style="height:4px; background:#B6774C; font-size:0; line-height:0;">&nbsp;</td>
             </tr>
 
             <!-- MAIN CONTENT -->
@@ -289,7 +289,7 @@ export function renderWelcomeSubscriberEmail(params: WelcomeSubscriberParams): {
                 <!-- CTA BUTTON -->
                 <table role="presentation" cellspacing="0" cellpadding="0" border="0" align="center">
                   <tr>
-                    <td align="center" bgcolor="#E62727" style="border-radius:5px;">
+                    <td align="center" bgcolor="#B6774C" style="border-radius:5px;">
                       <a
                         href="${siteUrl}"
                         style="display:inline-block; padding:15px 32px; color:#ffffff; font-size:14px; font-weight:bold; text-decoration:none;"
@@ -307,7 +307,7 @@ export function renderWelcomeSubscriberEmail(params: WelcomeSubscriberParams): {
               <td style="padding:10px 35px 35px;">
                 <p style="margin:0 0 8px; color:#555555; font-size:14px; line-height:1.7;">Warm regards,</p>
                 <p style="margin:0; color:#222222; font-size:15px; font-weight:bold;">Team Al Irshad</p>
-                <a href="${siteUrl}" style="color:#E62727; font-size:13px; text-decoration:none;">
+                <a href="${siteUrl}" style="color:#B6774C; font-size:13px; text-decoration:none;">
                   ${siteUrl.replace(/^https?:\/\//, '')}
                 </a>
               </td>
@@ -323,7 +323,7 @@ export function renderWelcomeSubscriberEmail(params: WelcomeSubscriberParams): {
                 <p style="margin:0 0 12px; color:#999999; font-size:11px;">© 2026 Al Irshad. All rights reserved.</p>
 
                 <p style="margin:0; font-size:11px;">
-                  <a href="${siteUrl}" style="color:#E62727; text-decoration:none;">Visit Website</a>
+                  <a href="${siteUrl}" style="color:#B6774C; text-decoration:none;">Visit Website</a>
                   &nbsp; | &nbsp;
                   <a href="${unsubscribeUrl}" style="color:#777777; text-decoration:underline;">Unsubscribe</a>
                 </p>

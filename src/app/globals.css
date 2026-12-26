@@ -91,26 +91,26 @@
   --font-noto-serif: "Noto Serif Malayalam", "Noto Serif Malayalam Fallback";
   /* English glyphs use the serif stack; Malayalam glyphs fall through to Noto Serif Malayalam */
   --font-site: var(--font-serif), var(--font-noto-serif), serif;
-  --bg-color: #ffffff;
-  --header-bg: #ffffff;
-  --accent: #E62727;        /* Primary Brand Crimson */
-  --accent-hover: #cf1f1f;  /* Deep Crimson Hover */
-  --accent-light: #FEE8E8;  /* Soft Red Background Tint */
-  --accent-dark: #b91c1c;
-  --text-primary: #000000;  /* 03 Black */
-  --text-secondary: #334155;
-  --card-bg: #ffffff;
-  --card-shadow: 0 4px 20px rgba(230, 39, 39, 0.04);
-  --card-shadow-hover: 0 12px 30px rgba(230, 39, 39, 0.12);
-  --border-color: #E2E8F0;
+  --bg-color: #FAF2E7;
+  --header-bg: #FBF1E5;
+  --accent: #B6774C;        /* Primary Warm Terracotta */
+  --accent-hover: #65340B;  /* Deep Saddle Brown Hover */
+  --accent-light: #F3E2D3;  /* Soft Sand Background Tint */
+  --accent-dark: #452003;
+  --text-primary: #452003;  /* Deep Espresso */
+  --text-secondary: #6E4B33;
+  --card-bg: #FFFBF6;
+  --card-shadow: 0 4px 20px rgba(101, 52, 11, 0.05);
+  --card-shadow-hover: 0 12px 30px rgba(182, 119, 76, 0.14);
+  --border-color: #E7C3AB;
   --error: #f04438;
   --success: #12b76a;
 }
 
 body {
   font-family: ui-serif, Georgia, Cambria, "Times New Roman", Times, "Noto Serif Malayalam", "Noto Serif Malayalam Fallback", serif;
-  background-color: #ffffff;
-  color: #000000;
+  background-color: #FAF2E7;
+  color: #452003;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -118,88 +118,89 @@ body {
 }
 
 ::selection {
-  background-color: #FEE8E8;
-  color: #E62727;
+  background-color: #E7C3AB;
+  color: #452003;
 }
 
-/* Universal Link Reset - prevent browser default blue/purple links */
-a,
-a:visited {
-  color: inherit;
-  text-decoration: inherit;
+/* Universal Link Reset - prevent browser default blue/purple links without overriding Tailwind utilities */
+@layer base {
+  :where(a, a:visited) {
+    color: inherit;
+    text-decoration: inherit;
+  }
 }
 
-/* Explicit Brand Crimson Accent Overrides (#E62727) */
+/* Explicit Warm Sand & Brown Accent Overrides (#B6774C) */
 .text-accent,
 a.text-accent,
 button.text-accent,
 span.text-accent,
 svg.text-accent,
 .group:hover .group-hover\:text-accent {
-  color: #E62727 !important;
+  color: #B6774C !important;
 }
 
 .hover\:text-accent:hover {
-  color: #E62727 !important;
+  color: #B6774C !important;
 }
 
 .hover\:text-accent-hover:hover {
-  color: #cf1f1f !important;
+  color: #65340B !important;
 }
 
 .bg-accent,
 button.bg-accent,
 a.bg-accent,
 span.bg-accent {
-  background-color: #E62727 !important;
+  background-color: #B6774C !important;
 }
 
 .hover\:bg-accent:hover {
-  background-color: #E62727 !important;
+  background-color: #B6774C !important;
 }
 
 .hover\:bg-accent-hover:hover {
-  background-color: #cf1f1f !important;
+  background-color: #65340B !important;
 }
 
 .bg-accent-light {
-  background-color: #FEE8E8 !important;
+  background-color: #F3E2D3 !important;
 }
 
 .hover\:bg-accent-light\/40:hover {
-  background-color: rgba(254, 232, 232, 0.6) !important;
+  background-color: rgba(231, 195, 171, 0.45) !important;
 }
 
 .border-accent {
-  border-color: #E62727 !important;
+  border-color: #B6774C !important;
 }
 
 .border-accent\/30 {
-  border-color: rgba(230, 39, 39, 0.3) !important;
+  border-color: rgba(182, 119, 76, 0.3) !important;
 }
 
 .border-accent\/25 {
-  border-color: rgba(230, 39, 39, 0.25) !important;
+  border-color: rgba(182, 119, 76, 0.25) !important;
 }
 
 .border-accent\/10 {
-  border-color: rgba(230, 39, 39, 0.1) !important;
+  border-color: rgba(182, 119, 76, 0.1) !important;
 }
 
 .bg-accent\/10 {
-  background-color: rgba(230, 39, 39, 0.1) !important;
+  background-color: rgba(182, 119, 76, 0.1) !important;
 }
 
 .bg-accent\/20 {
-  background-color: rgba(230, 39, 39, 0.2) !important;
+  background-color: rgba(182, 119, 76, 0.2) !important;
 }
 
 .bg-accent\/30 {
-  background-color: rgba(230, 39, 39, 0.3) !important;
+  background-color: rgba(182, 119, 76, 0.3) !important;
 }
 
 .focus\:border-accent:focus {
-  border-color: #E62727 !important;
+  border-color: #B6774C !important;
 }
 
 .font-malayalam {
@@ -304,7 +305,7 @@ span.bg-accent {
 
 /* Tiptap editorial prose content styling */
 .prose {
-  color: #1e293b;
+  color: #5C3D28;
 }
 
 .prose p {
@@ -320,19 +321,19 @@ span.bg-accent {
 }
 
 .prose h1, .prose h2, .prose h3 {
-  color: #000000;
+  color: #452003;
   font-weight: 700;
   margin-top: 2rem;
   margin-bottom: 1rem;
 }
 
 .prose blockquote {
-  border-left: 4px solid #E62727;
+  border-left: 4px solid #B6774C;
   padding-left: 1.25rem;
   font-style: italic;
-  color: #1e293b;
+  color: #5C3D28;
   margin: 1.5rem 0;
-  background: #FFF5F5;
+  background: #F5E9DC;
   padding: 1rem 1.25rem;
   border-radius: 0 0.75rem 0.75rem 0;
 }
@@ -340,7 +341,7 @@ span.bg-accent {
 .prose img {
   border-radius: 1rem;
   margin: 2rem 0;
-  box-shadow: 0 10px 25px -5px rgba(230, 39, 39, 0.08);
+  box-shadow: 0 10px 25px -5px rgba(101, 52, 11, 0.1);
 }
 
 /* Interactive Flipbook Magazine Page Typography */
@@ -357,6 +358,19 @@ span.bg-accent {
   margin-bottom: calc(var(--pw) * 0.02);
   line-height: 1.72;
   text-indent: calc(var(--pw) * 0.032);
+}
+
+.flipbook-prose p.flipbook-continued {
+  text-indent: 0;
+}
+
+.flipbook-prose h1,
+.flipbook-prose h2,
+.flipbook-prose h3,
+.flipbook-prose h4 {
+  margin-top: calc(var(--pw) * 0.028);
+  margin-bottom: calc(var(--pw) * 0.015);
+  line-height: 1.35;
 }
 
 .flipbook-prose img {
@@ -383,7 +397,7 @@ span.bg-accent {
   padding-right: 0.14em;
   padding-top: 0.06em;
   font-weight: 700;
-  color: #111111;
+  color: #452003;
 }
 
 @media (prefers-reduced-motion: reduce) {

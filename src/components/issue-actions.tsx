@@ -1,11 +1,19 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import { X, ExternalLink, Download, BookOpen } from "lucide-react";
-import { MagazineFlipbook } from "@/components/magazine-flipbook";
-import type { FlipbookIssue, FlipbookPost } from "@/lib/flipbook-paginator";
+import { X, ExternalLink, Download, BookOpen, Loader2 } from "lucide-react";
+import { FlipbookPageView, MagazineFlipbook } from "@/components/magazine-flipbook";
+import {
+  buildFlipbookPages,
+  FLIPBOOK_PAGE_HEIGHT,
+  FLIPBOOK_PAGE_WIDTH,
+  type FlipbookIssue,
+  type FlipbookPage,
+  type FlipbookPost,
+} from "@/lib/flipbook-paginator";
+import { exportFlipbookNodesToPdf } from "@/lib/flipbook-pdf";
 
 interface IssueActionsProps {
   title: string;
@@ -31,11 +39,58 @@ export function IssueActions({
   const [isIframeOpen, setIsIframeOpen] = useState(false);
   const [isFlipbookOpen, setIsFlipbookOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [pdfPages, setPdfPages] = useState<FlipbookPage[]>([]);
+  const [pdfProgress, setPdfProgress] = useState<{ current: number; total: number } | null>(null);
+  const pdfStagingRef = useRef<HTMLDivElement>(null);
 
   const readerUrl = flipbookUrl?.trim() || pdfUrl?.trim() || "";
   const cleanPdfUrl = pdfUrl?.trim() || "";
   const hasInteractiveArticles = Boolean(issue && posts && posts.length > 0);
   const canOpenReader = hasInteractiveArticles || Boolean(readerUrl);
+
+  const formattedDate = issue?.published_date
+    ? new Date(issue.published_date).toLocaleDateString("en-US", {
+        month: "long",
+        year: "numeric",
+      })
+    : "";
+
+  useEffect(() => {
+    if (pdfPages.length === 0 || !pdfStagingRef.current) return;
+    let cancelled = false;
+
+    const runExport = async () => {
+      try {
+        const nodes = Array.from(pdfStagingRef.current?.children || []) as HTMLElement[];
+        if (nodes.length === 0) return;
+        setPdfProgress({ current: 0, total: nodes.length });
+        await exportFlipbookNodesToPdf(
+          nodes,
+          `${slug || "magazine"}.pdf`,
+          FLIPBOOK_PAGE_WIDTH,
+          FLIPBOOK_PAGE_HEIGHT,
+          (current, total) => {
+            if (!cancelled) setPdfProgress({ current, total });
+          }
+        );
+      } catch {
+        if (!cancelled) setNotice("Could not generate PDF. Please try again.");
+      } finally {
+        if (!cancelled) {
+          setPdfProgress(null);
+          setPdfPages([]);
+        }
+      }
+    };
+
+    const frame = requestAnimationFrame(() => {
+      void runExport();
+    });
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(frame);
+    };
+  }, [pdfPages, slug]);
 
   useEffect(() => {
     if (!isIframeOpen) return;
@@ -62,8 +117,19 @@ export function IssueActions({
     }
   };
 
-  const handleMissingPdfClick = () => {
-    setNotice("PDF download for this edition will be available soon.");
+  const handleGenerateFlipbookPdf = () => {
+    setNotice(null);
+    if (pdfProgress || !hasInteractiveArticles || !issue || !posts) {
+      setNotice("PDF download for this edition will be available soon.");
+      return;
+    }
+    const built = buildFlipbookPages(
+      issue,
+      posts,
+      FLIPBOOK_PAGE_WIDTH,
+      FLIPBOOK_PAGE_HEIGHT
+    );
+    setPdfPages(built);
   };
 
   const flipbookButtonClasses =
@@ -102,10 +168,20 @@ export function IssueActions({
         ) : (
           <button
             type="button"
-            onClick={handleMissingPdfClick}
-            className={pdfButtonClasses}
+            onClick={handleGenerateFlipbookPdf}
+            disabled={Boolean(pdfProgress)}
+            className={`${pdfButtonClasses} disabled:opacity-60`}
           >
-            <span>DOWNLOAD PDF</span>
+            {pdfProgress ? (
+              <>
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                <span>
+                  GENERATING PDF ({pdfProgress.current}/{pdfProgress.total})
+                </span>
+              </>
+            ) : (
+              <span>DOWNLOAD PDF</span>
+            )}
           </button>
         )}
       </div>
@@ -115,6 +191,39 @@ export function IssueActions({
           {notice}
         </p>
       )}
+
+      {pdfPages.length > 0 &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            ref={pdfStagingRef}
+            className="flipbook-stage fixed -left-[99999px] top-0 pointer-events-none opacity-0"
+            style={{
+              // @ts-expect-error CSS custom properties
+              "--pw": `${FLIPBOOK_PAGE_WIDTH}px`,
+              "--ph": `${FLIPBOOK_PAGE_HEIGHT}px`,
+            }}
+            aria-hidden="true"
+          >
+            {pdfPages.map((page) => (
+              <div
+                key={`pdf-${page.type}-${page.pageIndex}`}
+                className="bg-[#FDFBF7] text-[#181818] overflow-hidden"
+                style={{
+                  width: `${FLIPBOOK_PAGE_WIDTH}px`,
+                  height: `${FLIPBOOK_PAGE_HEIGHT}px`,
+                }}
+              >
+                <FlipbookPageView
+                  page={page}
+                  formattedDate={formattedDate}
+                  onJumpToPage={() => {}}
+                />
+              </div>
+            ))}
+          </div>,
+          document.body
+        )}
 
       {hasInteractiveArticles && issue && posts && (
         <MagazineFlipbook

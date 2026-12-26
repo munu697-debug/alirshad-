@@ -91,3 +91,16 @@ export interface Subscriber {
   status: 'active' | 'unsubscribed';
   created_at: string;
 }
+
+export interface Podcast {
+  id: string;
+  title: string;
+  youtube_url: string;
+  youtube_id: string;
+  description?: string;
+  episode_label?: string;
+  is_published: boolean;
+  published_at: string;
+  created_at?: string;
+  updated_at?: string;
+}

@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { getCategories, getPosts } from "@/lib/db-service";
 import { ArticleCard } from "@/components/article-card";
@@ -24,6 +24,10 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
 
 export default async function CategoryPage({ params }: CategoryPageProps) {
   const { slug } = await params;
+  const lowerSlug = slug.toLowerCase();
+  if (lowerSlug === "podcast" || lowerSlug === "podcasts") {
+    redirect("/podcasts");
+  }
   const categories = await getCategories();
   const category = categories.find((c) => c.slug.toLowerCase() === slug.toLowerCase());
 

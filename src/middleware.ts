@@ -5,7 +5,7 @@ export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
   const isAdmin = (await verifyAdminToken(req.cookies.get(ADMIN_COOKIE)?.value)) !== null;
 
-  if (pathname.startsWith("/dashboard")) {
+  if (pathname.startsWith("/dashboard") || pathname.startsWith("/archive")) {
     if (!isAdmin) {
       const url = req.nextUrl.clone();
       url.pathname = "/login";
@@ -34,5 +34,5 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/api/:path*"],
+  matcher: ["/dashboard/:path*", "/archive/:path*", "/api/:path*"],
 };

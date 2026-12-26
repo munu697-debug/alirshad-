@@ -2,7 +2,7 @@ import { createClient } from './supabase/server';
 import { createAdminClient } from './supabase/admin';
 import { cookies } from 'next/headers';
 import { ADMIN_COOKIE, verifyAdminToken } from './auth';
-import { Post, Category, Comment, Subscriber, Issue } from './types';
+import { Post, Category, Comment, Subscriber, Issue, Podcast } from './types';
 
 function isSupabaseConfigured(): boolean {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -207,13 +207,36 @@ export async function getIssues(options?: { publishedOnly?: boolean }): Promise<
       .order('published_date', { ascending: false });
 
     const { data, error } = await query;
-    if (error) {
+    if (error || !data) {
       return [];
     }
 
-    return (data || []).map((item: any) => ({
+    const issueIds = data.map((item: any) => item.id).filter(Boolean);
+    const countsByIssueId: Record<string, number> = {};
+    let hasComputedCounts = false;
+
+    if (issueIds.length > 0) {
+      const { data: postRows, error: postsError } = await supabase
+        .from('posts')
+        .select('issue_id')
+        .in('issue_id', issueIds)
+        .eq('status', 'published');
+
+      if (!postsError && postRows) {
+        hasComputedCounts = true;
+        for (const row of postRows) {
+          if (row.issue_id) {
+            countsByIssueId[row.issue_id] = (countsByIssueId[row.issue_id] || 0) + 1;
+          }
+        }
+      }
+    }
+
+    return data.map((item: any) => ({
       ...item,
-      articles_count: item.articles_count ?? 0,
+      articles_count: hasComputedCounts
+        ? (countsByIssueId[item.id] ?? 0)
+        : (item.articles_count ?? 0),
     })) as Issue[];
   } catch (err: any) {
     if (err?.digest === 'DYNAMIC_SERVER_USAGE') throw err;
@@ -571,6 +594,79 @@ export async function deleteComment(id: string): Promise<boolean> {
   try {
     const supabase = createAdminClient();
     const { error } = await supabase.from('comments').delete().eq('id', id);
+    return !error;
+  } catch {
+    return false;
+  }
+}
+
+export async function getPodcasts(options?: { publishedOnly?: boolean }): Promise<Podcast[]> {
+  if (!isSupabaseConfigured()) return [];
+
+  const { publishedOnly = false } = options || {};
+
+  try {
+    const supabase = !publishedOnly && (await isVerifiedAdmin())
+      ? createAdminClient()
+      : await createClient();
+
+    let query = supabase.from('podcasts').select('*');
+    if (publishedOnly) {
+      query = query.eq('is_published', true);
+    }
+
+    query = query.order('published_at', { ascending: false });
+    const { data, error } = await query;
+    if (error) {
+      console.warn('getPodcasts fallback:', error.message);
+      return [];
+    }
+    return (data || []) as Podcast[];
+  } catch (err: any) {
+    if (err?.digest === 'DYNAMIC_SERVER_USAGE') throw err;
+    console.error('getPodcasts exception:', err);
+    return [];
+  }
+}
+
+export async function savePodcast(podcastData: Partial<Podcast>): Promise<Podcast | null> {
+  if (!isSupabaseConfigured()) throw new Error('Supabase is not configured on the server.');
+
+  try {
+    const supabase = createAdminClient();
+    if (podcastData.id) {
+      const { id, ...fields } = podcastData;
+      const { data, error } = await supabase
+        .from('podcasts')
+        .update({ ...fields, updated_at: new Date().toISOString() })
+        .eq('id', id)
+        .select()
+        .single();
+      if (error) throw new Error('Could not update podcast: ' + error.message);
+      return data as Podcast;
+    } else {
+      const { data, error } = await supabase
+        .from('podcasts')
+        .insert({
+          ...podcastData,
+          published_at: podcastData.published_at || new Date().toISOString(),
+        })
+        .select()
+        .single();
+      if (error) throw new Error('Could not save podcast: ' + error.message);
+      return data as Podcast;
+    }
+  } catch (err) {
+    console.error('savePodcast exception:', err);
+    throw err;
+  }
+}
+
+export async function deletePodcast(id: string): Promise<boolean> {
+  if (!isSupabaseConfigured()) return false;
+  try {
+    const supabase = createAdminClient();
+    const { error } = await supabase.from('podcasts').delete().eq('id', id);
     return !error;
   } catch {
     return false;

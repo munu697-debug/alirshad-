@@ -68,8 +68,6 @@ export type FlipbookPage =
 export const FLIPBOOK_PAGE_WIDTH = 480;
 export const FLIPBOOK_PAGE_HEIGHT = 672; // 1 : 1.4 portrait ratio
 
-const CONTENT_AREA_WIDTH = 412; // 480 - 34*2 horizontal padding
-const CONTENT_AREA_HEIGHT = 515; // 672 - header - footer - vertical padding
 const TOC_ITEMS_PER_PAGE = 7;
 
 function escapeHtml(text: string): string {
@@ -79,6 +77,19 @@ function escapeHtml(text: string): string {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
+}
+
+function getContentBoxMetrics(pw: number, ph: number) {
+  const contentWidth = Math.max(180, Math.floor(pw * 0.86));
+  const verticalPadding = pw * 0.055 + pw * 0.05;
+  const headerHeight = Math.max(12, pw * 0.019 * 1.4) + 18;
+  const footerHeight = Math.max(13, pw * 0.02 * 1.4) + 10;
+  const safetyMargin = 14;
+  const contentHeight = Math.max(
+    140,
+    Math.floor(ph - verticalPadding - headerHeight - footerHeight - safetyMargin)
+  );
+  return { contentWidth, contentHeight };
 }
 
 function parseHtmlBlocks(html: string): string[] {
@@ -91,7 +102,10 @@ function parseHtmlBlocks(html: string): string[] {
     if (node.nodeType === Node.ELEMENT_NODE) {
       const el = node as HTMLElement;
       const text = el.textContent?.trim() || "";
-      const hasMedia = el.querySelector("img, figure, hr") !== null || el.tagName === "IMG" || el.tagName === "HR";
+      const hasMedia =
+        el.querySelector("img, figure, hr") !== null ||
+        el.tagName === "IMG" ||
+        el.tagName === "HR";
       if (text.length > 0 || hasMedia) {
         blocks.push(el.outerHTML);
       }
@@ -106,54 +120,34 @@ function parseHtmlBlocks(html: string): string[] {
   return blocks;
 }
 
-function splitLongTextBlock(
-  blockHtml: string,
-  measurer: HTMLDivElement,
-  maxHeight: number
-): string[] {
+function isHeadingBlock(blockHtml: string): boolean {
+  return /^<h[1-6]\b/i.test(blockHtml.trim());
+}
+
+function getSplittableParagraphWords(blockHtml: string): string[] | null {
+  if (typeof window === "undefined") return null;
   const parser = new DOMParser();
   const doc = parser.parseFromString(blockHtml, "text/html");
   const el = doc.body.firstElementChild;
-  const plainText = (el?.textContent || "").trim();
-  if (!plainText) return [blockHtml];
-
+  if (!el || el.tagName !== "P") return null;
+  if (el.querySelector("img, figure, table, video, iframe")) return null;
+  const plainText = (el.textContent || "").trim();
+  if (!plainText) return null;
   const words = plainText.split(/\s+/);
-  if (words.length <= 1) return [blockHtml];
-
-  const chunks: string[] = [];
-  let start = 0;
-
-  while (start < words.length) {
-    let low = start + 1;
-    let high = words.length;
-    let best = start + 1;
-
-    while (low <= high) {
-      const mid = Math.floor((low + high) / 2);
-      const candidate = `<p>${escapeHtml(words.slice(start, mid).join(" "))}</p>`;
-      measurer.innerHTML = candidate;
-      if (measurer.scrollHeight <= maxHeight) {
-        best = mid;
-        low = mid + 1;
-      } else {
-        high = mid - 1;
-      }
-    }
-
-    chunks.push(`<p>${escapeHtml(words.slice(start, best).join(" "))}</p>`);
-    start = best;
-  }
-
-  return chunks;
+  return words.length > 1 ? words : null;
 }
 
 function paginateBlocks(
   blocks: string[],
-  firstPageAvailableHeight: number
+  firstPageAvailableHeight: number,
+  pw: number,
+  ph: number
 ): string[][] {
   if (typeof document === "undefined" || blocks.length === 0) {
     return blocks.length > 0 ? [blocks] : [[]];
   }
+
+  const { contentWidth, contentHeight } = getContentBoxMetrics(pw, ph);
 
   const measurer = document.createElement("div");
   measurer.style.position = "fixed";
@@ -161,9 +155,11 @@ function paginateBlocks(
   measurer.style.top = "0";
   measurer.style.visibility = "hidden";
   measurer.style.pointerEvents = "none";
-  measurer.style.width = `${CONTENT_AREA_WIDTH}px`;
+  measurer.style.width = `${contentWidth}px`;
+  measurer.style.setProperty("--pw", `${pw}px`);
+  measurer.style.setProperty("--ph", `${ph}px`);
   measurer.className =
-    "prose prose-sm flipbook-prose max-w-none font-malayalam text-[14px] leading-[1.72] text-[#222222]";
+    "prose prose-sm flipbook-prose flipbook-dropcap max-w-none font-malayalam text-[#222222]";
   document.body.appendChild(measurer);
 
   const pages: string[][] = [];
@@ -174,12 +170,16 @@ function paginateBlocks(
     if (currentBlocks.length > 0) {
       pages.push(currentBlocks);
       currentBlocks = [];
-      currentMaxHeight = CONTENT_AREA_HEIGHT;
+      currentMaxHeight = contentHeight;
+      measurer.classList.remove("flipbook-dropcap");
     }
   };
 
   try {
-    for (const block of blocks) {
+    const queue = [...blocks];
+
+    while (queue.length > 0) {
+      const block = queue.shift()!;
       const nextBlocks = [...currentBlocks, block];
       measurer.innerHTML = nextBlocks.join("");
 
@@ -188,7 +188,57 @@ function paginateBlocks(
         continue;
       }
 
+      // Check if block is a splittable <p> that can partially fill the current page
+      const words = getSplittableParagraphWords(block);
+      const isContinuation = block.includes('class="flipbook-continued"');
+
+      if (words && currentBlocks.length > 0) {
+        measurer.innerHTML = currentBlocks.join("");
+        const usedHeight = measurer.scrollHeight;
+        const remainingHeight = currentMaxHeight - usedHeight;
+
+        if (remainingHeight >= 52) {
+          let low = 1;
+          let high = words.length;
+          let best = 0;
+
+          while (low <= high) {
+            const mid = Math.floor((low + high) / 2);
+            const cls = isContinuation ? ' class="flipbook-continued"' : "";
+            const candidate = `<p${cls}>${escapeHtml(words.slice(0, mid).join(" "))}</p>`;
+            measurer.innerHTML = [...currentBlocks, candidate].join("");
+            if (measurer.scrollHeight <= currentMaxHeight) {
+              best = mid;
+              low = mid + 1;
+            } else {
+              high = mid - 1;
+            }
+          }
+
+          // Only split onto current page if at least 4 words fit cleanly
+          if (best >= 4 && best < words.length) {
+            const cls = isContinuation ? ' class="flipbook-continued"' : "";
+            const headPart = `<p${cls}>${escapeHtml(words.slice(0, best).join(" "))}</p>`;
+            const tailPart = `<p class="flipbook-continued">${escapeHtml(words.slice(best).join(" "))}</p>`;
+            currentBlocks = [...currentBlocks, headPart];
+            flushPage();
+            queue.unshift(tailPart);
+            continue;
+          }
+        }
+      }
+
+      // Cannot fit in remaining space on current page: flush current page first
       if (currentBlocks.length > 0) {
+        // Avoid leaving an orphaned heading at the bottom of a page
+        const lastBlock = currentBlocks[currentBlocks.length - 1];
+        if (isHeadingBlock(lastBlock) && currentBlocks.length > 1) {
+          currentBlocks.pop();
+          flushPage();
+          queue.unshift(lastBlock, block);
+          continue;
+        }
+
         flushPage();
         measurer.innerHTML = block;
         if (measurer.scrollHeight <= currentMaxHeight) {
@@ -197,18 +247,37 @@ function paginateBlocks(
         }
       }
 
-      // Single block exceeds page height; split by words
-      const subChunks = splitLongTextBlock(block, measurer, currentMaxHeight);
-      for (let i = 0; i < subChunks.length; i++) {
-        const chunk = subChunks[i];
-        const candidate = [...currentBlocks, chunk];
-        measurer.innerHTML = candidate.join("");
-        if (measurer.scrollHeight <= currentMaxHeight) {
-          currentBlocks = candidate;
-        } else {
-          flushPage();
-          currentBlocks = [chunk];
+      // Single block exceeds an entire empty page; split across pages
+      if (words) {
+        let low = 1;
+        let high = words.length;
+        let best = 1;
+
+        while (low <= high) {
+          const mid = Math.floor((low + high) / 2);
+          const cls = isContinuation ? ' class="flipbook-continued"' : "";
+          const candidate = `<p${cls}>${escapeHtml(words.slice(0, mid).join(" "))}</p>`;
+          measurer.innerHTML = candidate;
+          if (measurer.scrollHeight <= currentMaxHeight) {
+            best = mid;
+            low = mid + 1;
+          } else {
+            high = mid - 1;
+          }
         }
+
+        const cls = isContinuation ? ' class="flipbook-continued"' : "";
+        const headPart = `<p${cls}>${escapeHtml(words.slice(0, best).join(" "))}</p>`;
+        currentBlocks = [headPart];
+        if (best < words.length) {
+          const tailPart = `<p class="flipbook-continued">${escapeHtml(words.slice(best).join(" "))}</p>`;
+          flushPage();
+          queue.unshift(tailPart);
+        }
+      } else {
+        // Non-splittable oversized block (e.g., image/blockquote)
+        currentBlocks = [block];
+        flushPage();
       }
     }
 
@@ -220,23 +289,30 @@ function paginateBlocks(
   return pages.length > 0 ? pages : [[]];
 }
 
-function estimateInlineHeaderHeight(post: FlipbookPost): number {
-  const titleLines = Math.max(1, Math.ceil(post.title.length / 28));
-  const excerptLines = post.excerpt ? Math.min(3, Math.ceil(post.excerpt.length / 55)) : 0;
-  return 70 + titleLines * 28 + excerptLines * 20;
+function estimateInlineHeaderHeight(post: FlipbookPost, pw: number): number {
+  const titleFontSize = Math.max(15, pw * 0.038);
+  const charsPerLine = Math.max(18, Math.floor((pw * 0.86) / (titleFontSize * 0.72)));
+  const titleLines = Math.max(1, Math.ceil(post.title.length / charsPerLine));
+  return 44 + titleLines * Math.ceil(titleFontSize * 1.4);
 }
 
 /**
  * Builds an ordered list of FlipbookPage items from an Issue and its Posts.
- * Ensures Cover -> Masthead -> Table of Contents -> Cover Story & Articles -> Back Cover,
- * with an even total page count so StPageFlip (showCover: true) closes cleanly.
+ * Paginates dynamically for the given pageWidth and pageHeight so desktop and mobile
+ * both fill pages cleanly without clipping or excessive whitespace.
+ * Ensures an even total page count so StPageFlip (showCover: true) closes cleanly.
  */
 export function buildFlipbookPages(
   issue: FlipbookIssue,
-  posts: FlipbookPost[]
+  posts: FlipbookPost[],
+  pageWidth = FLIPBOOK_PAGE_WIDTH,
+  pageHeight = FLIPBOOK_PAGE_HEIGHT
 ): FlipbookPage[] {
-  const tocPageCount = Math.max(1, Math.ceil(posts.length / TOC_ITEMS_PER_PAGE));
+  const tocItemsPerPage = pageHeight < 540 ? 5 : TOC_ITEMS_PER_PAGE;
+  const tocPageCount = Math.max(1, Math.ceil(posts.length / tocItemsPerPage));
   const contentStartIndex = 2 + tocPageCount; // 0: Cover, 1: Masthead, 2..: TOC
+
+  const { contentHeight } = getContentBoxMetrics(pageWidth, pageHeight);
 
   const articlePagesBuffer: Array<
     | Omit<Extract<FlipbookPage, { type: "article-hero" }>, "pageIndex" | "pageNumber">
@@ -268,10 +344,10 @@ export function buildFlipbookPages(
 
     const blocks = parseHtmlBlocks(post.content);
     const firstPageHeight = hasHeroImage
-      ? CONTENT_AREA_HEIGHT
-      : Math.max(180, CONTENT_AREA_HEIGHT - estimateInlineHeaderHeight(post));
+      ? contentHeight
+      : Math.max(120, contentHeight - estimateInlineHeaderHeight(post, pageWidth));
 
-    const chunkedPages = paginateBlocks(blocks, firstPageHeight);
+    const chunkedPages = paginateBlocks(blocks, firstPageHeight, pageWidth, pageHeight);
 
     chunkedPages.forEach((htmlBlocks, idx) => {
       articlePagesBuffer.push({
@@ -291,7 +367,7 @@ export function buildFlipbookPages(
   ];
 
   for (let i = 0; i < tocPageCount; i++) {
-    const slice = tocEntries.slice(i * TOC_ITEMS_PER_PAGE, (i + 1) * TOC_ITEMS_PER_PAGE);
+    const slice = tocEntries.slice(i * tocItemsPerPage, (i + 1) * tocItemsPerPage);
     const pageIndex = pages.length;
     pages.push({
       type: "toc",

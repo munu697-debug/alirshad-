@@ -16,6 +16,7 @@ import {
   Download,
   ExternalLink,
   List,
+  Loader2,
 } from "lucide-react";
 import {
   buildFlipbookPages,
@@ -23,6 +24,7 @@ import {
   type FlipbookPage,
   type FlipbookPost,
 } from "@/lib/flipbook-paginator";
+import { exportFlipbookNodesToPdf } from "@/lib/flipbook-pdf";
 
 interface MagazineFlipbookProps {
   isOpen: boolean;
@@ -74,6 +76,7 @@ export function MagazineFlipbook({
   const [isDarkBackdrop, setIsDarkBackdrop] = useState(true);
   const [zoom, setZoom] = useState(1);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [pdfProgress, setPdfProgress] = useState<{ current: number; total: number } | null>(null);
   const [dims, setDims] = useState<BookDimensions>(() =>
     typeof window !== "undefined"
       ? computeBookDimensions(window.innerWidth, window.innerHeight)
@@ -88,15 +91,23 @@ export function MagazineFlipbook({
     });
   }, [issue.published_date]);
 
-  // Build paginated book pages once modal opens
+  // Reset page index when modal opens
   useEffect(() => {
     if (!isOpen) return;
-    const built = buildFlipbookPages(issue, posts);
-    setPages(built);
     setCurrentPageIndex(0);
     currentPageRef.current = 0;
     setZoom(1);
   }, [isOpen, issue, posts]);
+
+  // Build paginated book pages dynamically for current dimensions (desktop & mobile)
+  useEffect(() => {
+    if (!isOpen) return;
+    const built = buildFlipbookPages(issue, posts, dims.pw, dims.ph);
+    setPages(built);
+    const clamped = Math.min(currentPageRef.current, Math.max(0, built.length - 1));
+    currentPageRef.current = clamped;
+    setCurrentPageIndex(clamped);
+  }, [isOpen, issue, posts, dims.pw, dims.ph]);
 
   // Compute responsive 1:1.4 book dimensions on mount, resize, and orientationchange
   useEffect(() => {
@@ -143,11 +154,18 @@ export function MagazineFlipbook({
     );
     if (clonedNodes.length === 0) return;
 
+    // StPageFlip's destroy() calls this.block.remove(), so give it a disposable child host
+    // instead of bookContainerRef.current to keep React's container node attached across resizes/fullscreen.
+    const host = document.createElement("div");
+    host.style.width = "100%";
+    host.style.height = "100%";
+    container.appendChild(host);
+
     const prefersReducedMotion =
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const pageFlip = new PageFlip(container, {
+    const pageFlip = new PageFlip(host, {
       width: dims.pw,
       height: dims.ph,
       size: "fixed",
@@ -235,11 +253,31 @@ export function MagazineFlipbook({
   useEffect(() => {
     const handleFsChange = () => {
       setIsFullscreen(Boolean(document.fullscreenElement));
-      setDims(computeBookDimensions(window.innerWidth, window.innerHeight));
+      requestAnimationFrame(() => {
+        setDims(computeBookDimensions(window.innerWidth, window.innerHeight));
+      });
     };
     document.addEventListener("fullscreenchange", handleFsChange);
     return () => document.removeEventListener("fullscreenchange", handleFsChange);
   }, []);
+
+  const handleDownloadGeneratedPdf = async () => {
+    if (pdfProgress || !stagingRef.current) return;
+    const nodes = Array.from(stagingRef.current.children) as HTMLElement[];
+    if (nodes.length === 0) return;
+    try {
+      setPdfProgress({ current: 0, total: nodes.length });
+      await exportFlipbookNodesToPdf(
+        nodes,
+        `${issue.slug || "magazine"}.pdf`,
+        dims.pw,
+        dims.ph,
+        (current, total) => setPdfProgress({ current, total })
+      );
+    } finally {
+      setPdfProgress(null);
+    }
+  };
 
   const toggleFullscreen = async () => {
     try {
@@ -331,7 +369,7 @@ export function MagazineFlipbook({
             <span>Contents</span>
           </button>
 
-          {cleanPdfUrl && (
+          {cleanPdfUrl ? (
             <a
               href={cleanPdfUrl}
               target="_blank"
@@ -343,6 +381,30 @@ export function MagazineFlipbook({
             >
               <Download className="w-4 h-4" />
             </a>
+          ) : (
+            <button
+              type="button"
+              onClick={handleDownloadGeneratedPdf}
+              disabled={Boolean(pdfProgress)}
+              className={`${iconBtnClass} inline-flex items-center gap-1.5 disabled:opacity-60`}
+              title={
+                pdfProgress
+                  ? `Generating PDF (${pdfProgress.current}/${pdfProgress.total})...`
+                  : "Download Flipbook as PDF"
+              }
+              aria-label="Download Flipbook as PDF"
+            >
+              {pdfProgress ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span className="text-[10px] font-mono">
+                    {pdfProgress.current}/{pdfProgress.total}
+                  </span>
+                </>
+              ) : (
+                <Download className="w-4 h-4" />
+              )}
+            </button>
           )}
 
           {cleanExternalUrl && (
@@ -492,7 +554,7 @@ interface FlipbookPageViewProps {
   onJumpToPage: (pageIndex: number) => void;
 }
 
-function FlipbookPageView({ page, formattedDate, onJumpToPage }: FlipbookPageViewProps) {
+export function FlipbookPageView({ page, formattedDate, onJumpToPage }: FlipbookPageViewProps) {
   if (page.type === "cover") {
     return (
       <div className="relative w-full h-full bg-neutral-900 overflow-hidden">

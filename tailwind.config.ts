@@ -11,27 +11,28 @@ const config: Config = {
     extend: {
       colors: {
         accent: {
-          DEFAULT: "#E62727", // Primary Brand Crimson
-          hover: "#cf1f1f",   // Deep Crimson Hover
-          light: "#FEE8E8",   // Soft Red Tint
-          dark: "#B91C1C",    // Dark Crimson
+          DEFAULT: "#B6774C", // Primary Warm Terracotta / Ochre
+          hover: "#65340B",   // Deep Saddle Brown Hover
+          light: "#F3E2D3",   // Soft Sand Tint
+          dark: "#452003",    // Deep Espresso Brown
         },
         brand: {
-          royal: "#E62727",
-          azure: "#FF4D4D",
-          black: "#000000",
-          lavender: "#FEE8E8",
-          dark: "#1A0505",
+          royal: "#B6774C",
+          azure: "#F4B685",
+          yellow: "#F4B685",
+          black: "#452003",
+          lavender: "#E7C3AB",
+          dark: "#452003",
         },
-        primary: "#000000",     // 03 Black
-        secondary: "#334155",   // Editorial Slate
-        muted: "#64748B",
-        surface: "#FFFFFF",     // 05 White
+        primary: "#452003",     // Deep Espresso
+        secondary: "#6E4B33",   // Warm Editorial Brown
+        muted: "#8C6A52",       // Muted Earth
+        surface: "#FAF2E7",     // Warm Sand Cream
       },
       backgroundImage: {
-        "futurewave": "linear-gradient(135deg, #E62727 0%, #FF4D4D 55%, #FF7070 100%)",
-        "midnight-surge": "linear-gradient(135deg, #1A0505 0%, #4D0A0A 50%, #E62727 100%)",
-        "soft-glow": "linear-gradient(180deg, #FFFFFF 0%, #FFF5F5 100%)",
+        "futurewave": "linear-gradient(135deg, #B6774C 0%, #F4B685 55%, #E7C3AB 100%)",
+        "midnight-surge": "linear-gradient(135deg, #452003 0%, #65340B 50%, #B6774C 100%)",
+        "soft-glow": "linear-gradient(180deg, #FAF2E7 0%, #F3E2D3 100%)",
       },
       fontFamily: {
         sans: ["'Manjari'", "ui-serif", "Georgia", "Cambria", "\"Times New Roman\"", "Times", "serif"],
@@ -43,10 +44,10 @@ const config: Config = {
         "3xl": "1.5rem",
       },
       boxShadow: {
-        "royal": "0 4px 20px rgba(230, 39, 39, 0.15)",
-        "royal-lg": "0 10px 30px rgba(230, 39, 39, 0.22)",
-        "card": "0 2px 14px rgba(0, 0, 0, 0.04)",
-        "card-hover": "0 12px 30px rgba(230, 39, 39, 0.10)",
+        "royal": "0 4px 20px rgba(101, 52, 11, 0.15)",
+        "royal-lg": "0 10px 30px rgba(69, 32, 3, 0.22)",
+        "card": "0 2px 14px rgba(69, 32, 3, 0.05)",
+        "card-hover": "0 12px 30px rgba(182, 119, 76, 0.14)",
       },
       keyframes: {
         fadeIn: {

@@ -11,7 +11,7 @@ interface ArticleCardProps {
 export function ArticleCard({ post, variant = "standard" }: ArticleCardProps) {
   if (variant === "compact") {
     return (
-      <article className="group flex gap-4 items-center py-3 border-b border-gray-100 last:border-none">
+      <article className="group flex gap-4 items-center py-3 border-b border-[#E7C3AB]/40 last:border-none">
         <Link href={`/post/${post.slug}`} className="flex-1">
           <span className="text-[10px] font-bold text-accent uppercase tracking-wider block mb-1">
             {post.category_name || "Article"}
@@ -42,10 +42,10 @@ export function ArticleCard({ post, variant = "standard" }: ArticleCardProps) {
 
   if (variant === "horizontal") {
     return (
-      <article className="group bg-white rounded-2xl border border-gray-100 shadow-card hover:shadow-card-hover hover:border-accent/25 transition-all duration-300 overflow-hidden flex flex-col sm:flex-row">
+      <article className="group bg-[#FFFBF6] rounded-2xl border border-[#E7C3AB]/50 shadow-card hover:shadow-card-hover hover:border-accent/40 transition-all duration-300 overflow-hidden flex flex-col sm:flex-row">
         <Link
           href={`/post/${post.slug}`}
-          className="relative w-full sm:w-2/5 h-48 sm:h-auto overflow-hidden bg-gray-100 flex-shrink-0 block"
+          className="relative w-full sm:w-2/5 h-48 sm:h-auto overflow-hidden bg-[#F3E2D3] flex-shrink-0 block"
         >
           {post.featured_image && (
             <img
@@ -98,9 +98,9 @@ export function ArticleCard({ post, variant = "standard" }: ArticleCardProps) {
 
   // Standard Card
   return (
-    <article className="group bg-white rounded-2xl border border-gray-100 shadow-card hover:shadow-card-hover hover:border-accent/25 transition-all duration-300 overflow-hidden flex flex-col h-full">
+    <article className="group bg-[#FFFBF6] rounded-2xl border border-[#E7C3AB]/50 shadow-card hover:shadow-card-hover hover:border-accent/40 transition-all duration-300 overflow-hidden flex flex-col h-full">
       {/* Featured Image */}
-      <Link href={`/post/${post.slug}`} className="relative w-full aspect-[16/10] overflow-hidden bg-gray-100 block">
+      <Link href={`/post/${post.slug}`} className="relative w-full aspect-[16/10] overflow-hidden bg-[#F3E2D3] block">
         {post.featured_image && (
           <img
             src={post.featured_image}
@@ -110,7 +110,7 @@ export function ArticleCard({ post, variant = "standard" }: ArticleCardProps) {
           />
         )}
         <div className="absolute top-3 left-3 flex items-center gap-1.5 flex-wrap">
-          <span className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-white/95 backdrop-blur-sm text-accent rounded-lg shadow-sm">
+          <span className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-[#FAF2E7]/95 backdrop-blur-sm text-[#65340B] rounded-lg shadow-sm">
             {post.category_name || "Article"}
           </span>
           {post.is_cover_story && (
@@ -148,7 +148,7 @@ export function ArticleCard({ post, variant = "standard" }: ArticleCardProps) {
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between pt-4 border-t border-gray-100 text-xs text-muted">
+        <div className="flex items-center justify-between pt-4 border-t border-[#E7C3AB]/40 text-xs text-muted">
           <Link
             href={`/author/${encodeURIComponent(post.author_name)}`}
             className="font-medium text-primary hover:text-accent transition-colors"
@@ -165,7 +165,7 @@ export function ArticleCard({ post, variant = "standard" }: ArticleCardProps) {
             )}
             {post.likes_count > 0 && (
               <span className="flex items-center gap-1">
-                <Heart className="w-3 h-3 text-red-500 fill-red-500" />
+                <Heart className="w-3 h-3 text-[#B6774C] fill-[#B6774C]" />
                 {post.likes_count}
               </span>
             )}

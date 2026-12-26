@@ -113,8 +113,8 @@ export function Navbar() {
     <>
       <header
         id="mainHeader"
-        className={`bg-white border-b border-gray-200 sticky top-0 z-50 transition-all duration-300 ${
-          isScrolled ? "shadow-sm bg-white/95 backdrop-blur-md" : ""
+        className={`bg-[#FBF1E5] border-b border-[#E7C3AB]/60 sticky top-0 z-50 transition-all duration-300 ${
+          isScrolled ? "shadow-sm bg-[#FBF1E5]/95 backdrop-blur-md" : ""
         }`}
       >
         {/* Top Tier: Logo & Actions */}
@@ -144,7 +144,7 @@ export function Navbar() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search articles..."
-                  className="w-full pl-9 pr-3 py-1.5 text-xs bg-gray-50/80 hover:bg-gray-100/60 focus:bg-white border border-gray-200 hover:border-gray-300 focus:border-accent rounded-full transition-all duration-200 focus:outline-none text-primary placeholder:text-gray-400"
+                  className="w-full pl-9 pr-3 py-1.5 text-xs bg-[#FAF2E7] hover:bg-[#FFFBF6] focus:bg-[#FFFBF6] border border-[#E7C3AB]/70 hover:border-[#B6774C]/60 focus:border-accent rounded-full transition-all duration-200 focus:outline-none text-primary placeholder:text-muted"
                 />
               </form>
             </div>
@@ -190,18 +190,18 @@ export function Navbar() {
                     className="flex items-center p-0.5 rounded-full hover:opacity-95 transition-all focus:outline-none"
                     aria-label="User profile menu"
                   >
-                    {/* Circular Avatar: Red circle with orange/gold ring and letter inside */}
-                    <div className="relative w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 rounded-full bg-gradient-to-tr from-[#991b1b] to-[#dc2626] text-white flex items-center justify-center font-serif font-bold text-sm sm:text-base md:text-lg shadow-md ring-[2px] sm:ring-[2.5px] ring-[#f59e0b] ring-offset-2 ring-offset-white cursor-pointer select-none shrink-0">
+                    {/* Circular Avatar: Warm brown circle with golden sand ring and letter inside */}
+                    <div className="relative w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 rounded-full bg-gradient-to-tr from-[#65340B] to-[#B6774C] text-white flex items-center justify-center font-serif font-bold text-sm sm:text-base md:text-lg shadow-md ring-[2px] sm:ring-[2.5px] ring-[#F4B685] ring-offset-2 ring-offset-[#FBF1E5] cursor-pointer select-none shrink-0">
                       <span>{currentUser.initial}</span>
                     </div>
                   </button>
 
                   {/* Dropdown Menu with Logout Option */}
                   {userDropdownOpen && (
-                    <div className="absolute right-0 top-full mt-2.5 w-64 bg-white rounded-2xl shadow-xl border border-gray-100 py-2.5 z-50 animate-fade-in text-left">
-                      <div className="px-4 py-2 border-b border-gray-100">
+                    <div className="absolute right-0 top-full mt-2.5 w-64 bg-[#FFFBF6] rounded-2xl shadow-xl border border-[#E7C3AB]/60 py-2.5 z-50 animate-fade-in text-left">
+                      <div className="px-4 py-2 border-b border-[#E7C3AB]/40">
                         <div className="flex items-center gap-2.5 mb-1">
-                          <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#991b1b] to-[#dc2626] text-white flex items-center justify-center font-serif font-bold text-xs shadow-xs ring-1 ring-[#f59e0b]">
+                          <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#65340B] to-[#B6774C] text-white flex items-center justify-center font-serif font-bold text-xs shadow-xs ring-1 ring-[#F4B685]">
                             {currentUser.initial}
                           </div>
                           <div className="overflow-hidden">
@@ -246,7 +246,7 @@ export function Navbar() {
                 <Link
                   href="/login"
                   prefetch={true}
-                  className="whitespace-nowrap shrink-0 inline-flex items-center justify-center text-xs sm:text-sm font-semibold px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full bg-accent text-white hover:bg-accent-hover shadow-[0_4px_14px_rgba(230,39,39,0.30)] hover:shadow-[0_6px_20px_rgba(230,39,39,0.40)] transition-all duration-200 leading-none"
+                  className="whitespace-nowrap shrink-0 inline-flex items-center justify-center text-xs sm:text-sm font-semibold px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full bg-accent text-white hover:text-white hover:bg-accent-hover shadow-[0_4px_14px_rgba(101,52,11,0.25)] hover:shadow-[0_6px_20px_rgba(101,52,11,0.35)] transition-all duration-200 leading-none"
                 >
                   Log In
                 </Link>
@@ -257,7 +257,7 @@ export function Navbar() {
 
         {/* Mobile Search Bar Drawer (Opens when mobile search icon is clicked) */}
         {mobileSearchOpen && (
-          <div className="md:hidden border-t border-gray-100 bg-white/98 backdrop-blur-md px-4 py-2.5 shadow-sm animate-fade-in">
+          <div className="md:hidden border-t border-[#E7C3AB]/40 bg-[#FBF1E5]/98 backdrop-blur-md px-4 py-2.5 shadow-sm animate-fade-in">
             <form onSubmit={handleSearchSubmit} className="relative flex items-center">
               <Search className="w-4 h-4 text-accent absolute left-3.5 pointer-events-none" />
               <input
@@ -266,7 +266,7 @@ export function Navbar() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search articles..."
-                className="w-full pl-10 pr-9 py-2 text-xs bg-gray-50 border border-gray-200 focus:border-accent focus:bg-white rounded-full focus:outline-none text-primary placeholder:text-gray-400"
+                className="w-full pl-10 pr-9 py-2 text-xs bg-[#FAF2E7] border border-[#E7C3AB] focus:border-accent focus:bg-[#FFFBF6] rounded-full focus:outline-none text-primary placeholder:text-muted"
               />
               {searchQuery ? (
                 <button
@@ -292,7 +292,7 @@ export function Navbar() {
         )}
 
         {/* Second Tier: Category Navigation (Desktop) */}
-        <div className="border-t border-gray-100 bg-white/80 backdrop-blur-sm hidden md:block">
+        <div className="border-t border-[#E7C3AB]/40 bg-[#FAF2E7]/85 backdrop-blur-sm hidden md:block">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <nav className="flex items-center space-x-1 overflow-x-auto py-2 scrollbar-none text-xs font-semibold uppercase tracking-wider text-secondary">
               <Link
@@ -322,28 +322,34 @@ export function Navbar() {
                 Issues
               </Link>
 
-              {categories.map((cat) => (
-                <Link
-                  key={cat.id}
-                  href={`/category/${cat.slug}`}
-                  className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors ${
-                    pathname === `/category/${cat.slug}`
-                      ? "text-accent bg-accent-light font-bold"
-                      : "hover:text-accent hover:bg-accent-light/40"
-                  }`}
-                >
-                  {cat.name}
-                </Link>
-              ))}
-
               <Link
-                href="/archive"
+                href="/podcasts"
                 className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors ${
-                  pathname === "/archive" ? "text-accent bg-accent-light font-bold" : "hover:text-accent hover:bg-accent-light/40"
+                  pathname.startsWith("/podcasts") ? "text-accent bg-accent-light font-bold" : "hover:text-accent hover:bg-accent-light/40"
                 }`}
               >
-                Archive
+                Podcasts
               </Link>
+
+              {categories
+                .filter((cat) => {
+                  const s = cat.slug.toLowerCase();
+                  return s !== "podcast" && s !== "podcasts";
+                })
+                .map((cat) => (
+                  <Link
+                    key={cat.id}
+                    href={`/category/${cat.slug}`}
+                    className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors ${
+                      pathname === `/category/${cat.slug}`
+                        ? "text-accent bg-accent-light font-bold"
+                        : "hover:text-accent hover:bg-accent-light/40"
+                    }`}
+                  >
+                    {cat.name}
+                  </Link>
+                ))}
+
             </nav>
           </div>
         </div>
@@ -351,13 +357,13 @@ export function Navbar() {
 
       {/* Mobile Menu Dropdown (Nav links drawer - search moved to top header bar) */}
       {mobileMenuOpen && (
-        <div className="md:hidden fixed inset-x-0 top-[52px] sm:top-[60px] bg-white border-b border-gray-200 z-40 shadow-xl max-h-[85vh] overflow-y-auto animate-fade-in p-5">
+        <div className="md:hidden fixed inset-x-0 top-[52px] sm:top-[60px] bg-[#FAF2E7] border-b border-[#E7C3AB]/60 z-40 shadow-xl max-h-[85vh] overflow-y-auto animate-fade-in p-5">
           {/* Mobile Auth / Account Card */}
-          <div className="mb-5 pb-4 border-b border-gray-100">
+          <div className="mb-5 pb-4 border-b border-[#E7C3AB]/40">
             {currentUser ? (
-              <div className="bg-surface p-3.5 rounded-2xl border border-gray-200/80">
+              <div className="bg-[#FFFBF6] p-3.5 rounded-2xl border border-[#E7C3AB]/60">
                 <div className="flex items-center gap-3 mb-3">
-                  <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-[#991b1b] to-[#dc2626] text-white flex items-center justify-center font-serif font-bold text-base shadow-sm ring-2 ring-[#f59e0b]">
+                  <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-[#65340B] to-[#B6774C] text-white flex items-center justify-center font-serif font-bold text-base shadow-sm ring-2 ring-[#F4B685]">
                     <span>{currentUser.initial}</span>
                   </div>
                   <div className="overflow-hidden">
@@ -396,7 +402,7 @@ export function Navbar() {
               <div className="flex items-center">
                 <Link
                   href="/login"
-                  className="w-full py-2.5 text-center text-xs font-semibold text-white bg-accent hover:bg-accent-hover rounded-xl shadow-royal transition-colors"
+                  className="w-full py-2.5 text-center text-xs font-semibold text-white hover:text-white bg-accent hover:bg-accent-hover rounded-xl shadow-royal transition-colors"
                 >
                   Log In
                 </Link>
@@ -425,10 +431,10 @@ export function Navbar() {
               Issues
             </Link>
             <Link
-              href="/archive"
+              href="/podcasts"
               className="block px-3 py-2 text-sm font-semibold rounded-lg text-primary hover:bg-gray-50"
             >
-              Archive
+              Podcasts
             </Link>
             <Link
               href="/authors"
@@ -447,15 +453,20 @@ export function Navbar() {
           <div className="pt-4 border-t border-gray-100">
             <h4 className="text-xs font-bold uppercase tracking-wider text-muted mb-3">Categories</h4>
             <div className="grid grid-cols-2 gap-2">
-              {categories.map((cat) => (
-                <Link
-                  key={cat.id}
-                  href={`/category/${cat.slug}`}
-                  className="px-3 py-2 text-xs font-medium rounded-lg text-secondary hover:text-accent hover:bg-gray-50"
-                >
-                  {cat.name}
-                </Link>
-              ))}
+              {categories
+                .filter((cat) => {
+                  const s = cat.slug.toLowerCase();
+                  return s !== "podcast" && s !== "podcasts";
+                })
+                .map((cat) => (
+                  <Link
+                    key={cat.id}
+                    href={`/category/${cat.slug}`}
+                    className="px-3 py-2 text-xs font-medium rounded-lg text-secondary hover:text-accent hover:bg-gray-50"
+                  >
+                    {cat.name}
+                  </Link>
+                ))}
             </div>
           </div>
         </div>

@@ -12,6 +12,7 @@ import {
   LayoutDashboard,
   ExternalLink,
   BookOpen,
+  Mic,
   LogOut,
   Loader2,
 } from "lucide-react";
@@ -69,6 +70,7 @@ export default function DashboardLayout({
     { href: "/dashboard/posts", label: "All Articles", icon: FileText, exact: true },
     { href: "/dashboard/posts/new", label: "Write with Tiptap", icon: PlusCircle },
     { href: "/dashboard/issues", label: "Issues", icon: BookOpen },
+    { href: "/dashboard/podcasts", label: "Podcasts", icon: Mic },
     { href: "/dashboard/categories", label: "Categories", icon: FolderTree },
     { href: "/dashboard/comments", label: "Responses", icon: MessageSquare },
     { href: "/dashboard/subscribers", label: "Subscribers", icon: Users },

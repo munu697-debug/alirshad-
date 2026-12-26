@@ -25,7 +25,7 @@ export default function NewPostPage() {
   const [issueId, setIssueId] = useState("");
   const [isCoverStory, setIsCoverStory] = useState(false);
   const [tags, setTags] = useState("");
-  const [status, setStatus] = useState<"published" | "draft">("published");
+  const [status, setStatus] = useState<"published" | "draft" | "archived">("published");
   const [isFeatured, setIsFeatured] = useState(false);
 
   useEffect(() => {
@@ -263,6 +263,20 @@ export default function NewPostPage() {
                 placeholder="Culture, Heritage, Kerala"
                 className="w-full px-3 py-2 text-xs bg-white border border-gray-200 rounded-xl focus:outline-none focus:border-accent"
               />
+            </div>
+
+            {/* Status */}
+            <div>
+              <label className="block text-xs font-semibold text-primary mb-1.5">Status</label>
+              <select
+                value={status}
+                onChange={(e) => setStatus(e.target.value as "published" | "draft" | "archived")}
+                className="w-full px-3 py-2 text-xs bg-white border border-gray-200 rounded-xl focus:outline-none focus:border-accent"
+              >
+                <option value="published">Published</option>
+                <option value="draft">Draft</option>
+                <option value="archived">Archived</option>
+              </select>
             </div>
 
             {/* Featured in Hero Carousel toggle & Cover Story toggle */}

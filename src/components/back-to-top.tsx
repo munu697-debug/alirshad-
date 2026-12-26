@@ -25,7 +25,7 @@ export function BackToTop() {
     <button
       onClick={scrollToTop}
       aria-label="Back to top"
-      className="fixed bottom-8 right-8 z-40 p-3 bg-white text-primary border border-gray-200/80 rounded-full shadow-xl hover:bg-accent hover:text-white hover:border-accent hover:shadow-royal transition-all duration-300 transform hover:scale-105 active:scale-95"
+      className="fixed bottom-8 right-8 z-40 p-3 bg-[#FFFBF6] text-primary border border-[#E7C3AB] rounded-full shadow-xl hover:bg-accent hover:text-white hover:border-accent hover:shadow-royal transition-all duration-300 transform hover:scale-105 active:scale-95"
     >
       <ArrowUp className="w-5 h-5" />
     </button>

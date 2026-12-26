@@ -176,7 +176,7 @@ export default async function IssuesPage() {
               അൽ ഇർശാദ് പുതിയ മാസപ്പതിപ്പുകളും പ്രത്യേക പതിപ്പുകളും ഉടൻ ഇവിടെ പ്രസിദ്ധീകരിക്കുന്നതാണ്.
             </p>
             <Link
-              href="/archive"
+              href="/search"
               className="inline-flex items-center gap-2 px-6 py-3 bg-[#111111] hover:bg-[#2a2a2a] text-white text-[11px] font-semibold uppercase tracking-[0.18em] transition-colors"
             >
               <span>View Articles</span>

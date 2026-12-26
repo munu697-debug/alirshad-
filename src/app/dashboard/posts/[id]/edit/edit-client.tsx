@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Save, Trash2, Loader2 } from "lucide-react";
+import { ArrowLeft, Save, Trash2, Loader2, Archive, ArchiveRestore } from "lucide-react";
 import Link from "next/link";
 import { Post, Category, Issue } from "@/lib/types";
 import { TiptapEditor } from "@/components/tiptap-editor";
@@ -17,6 +17,7 @@ export default function EditPostClient({ initialPost }: EditPostClientProps) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [archiving, setArchiving] = useState(false);
   const [categories, setCategories] = useState<Category[]>([]);
   const [issues, setIssues] = useState<Issue[]>([]);
 
@@ -97,6 +98,35 @@ export default function EditPostClient({ initialPost }: EditPostClientProps) {
     }
   };
 
+  const handleToggleArchive = async () => {
+    const isArchived = status === "archived";
+    const nextStatus = isArchived ? "published" : "archived";
+    const promptMsg = isArchived
+      ? "Restore this article to Published?"
+      : "Archive this article? It will be hidden from the public site.";
+    if (!confirm(promptMsg)) return;
+
+    setArchiving(true);
+    try {
+      const res = await fetch(`/api/posts/${initialPost.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: nextStatus }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setStatus(nextStatus);
+        router.refresh();
+      } else {
+        alert("Failed to update status: " + (data.error || "Unknown error"));
+      }
+    } catch {
+      alert("Error updating article status.");
+    } finally {
+      setArchiving(false);
+    }
+  };
+
   const handleDelete = async () => {
     if (!confirm("Are you sure you want to delete this article? This action cannot be undone.")) return;
 
@@ -126,6 +156,25 @@ export default function EditPostClient({ initialPost }: EditPostClientProps) {
           <span>Back to Articles</span>
         </Link>
         <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={handleToggleArchive}
+            disabled={archiving}
+            className={`p-2 rounded-xl transition-colors text-xs font-semibold flex items-center gap-1 disabled:opacity-60 ${
+              status === "archived"
+                ? "text-emerald-700 hover:bg-emerald-50"
+                : "text-amber-700 hover:bg-amber-50"
+            }`}
+          >
+            {archiving ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            ) : status === "archived" ? (
+              <ArchiveRestore className="w-3.5 h-3.5" />
+            ) : (
+              <Archive className="w-3.5 h-3.5" />
+            )}
+            <span>{status === "archived" ? "Restore" : "Archive"}</span>
+          </button>
           <button
             type="button"
             onClick={handleDelete}

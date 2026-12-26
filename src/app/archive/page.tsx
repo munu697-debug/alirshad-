@@ -1,8 +1,11 @@
 import Link from "next/link";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { Calendar, ArrowRight } from "lucide-react";
 import { getPosts } from "@/lib/db-service";
 import { formatDate } from "@/lib/utils";
+import { ADMIN_COOKIE, verifyAdminToken } from "@/lib/auth";
 
 export const metadata: Metadata = {
   title: "Archive | Al Irshad",
@@ -10,6 +13,12 @@ export const metadata: Metadata = {
 };
 
 export default async function ArchivePage() {
+  const cookieStore = await cookies();
+  const isAdmin = (await verifyAdminToken(cookieStore.get(ADMIN_COOKIE)?.value)) !== null;
+  if (!isAdmin) {
+    redirect("/login");
+  }
+
   const posts = await getPosts();
 
   // Group posts by Year and Month

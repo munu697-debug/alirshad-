@@ -4,6 +4,7 @@ import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { ReadingProgress } from "@/components/reading-progress";
 import { BackToTop } from "@/components/back-to-top";
+import { CopyProtection } from "@/components/copy-protection";
 
 export const metadata: Metadata = {
   title: "Home | Al Irshad",
@@ -58,6 +59,7 @@ export default function RootLayout({
         <main className="flex-1">{children}</main>
         <Footer />
         <BackToTop />
+        <CopyProtection />
       </body>
     </html>
   );
