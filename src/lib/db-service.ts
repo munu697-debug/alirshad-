@@ -2,7 +2,7 @@ import { createClient } from './supabase/server';
 import { createAdminClient } from './supabase/admin';
 import { cookies } from 'next/headers';
 import { ADMIN_COOKIE, verifyAdminToken } from './auth';
-import { Post, Category, Comment, Subscriber, Issue, Podcast } from './types';
+import { Post, Category, Comment, Subscriber, Issue, Podcast, Documentary } from './types';
 
 function isSupabaseConfigured(): boolean {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -667,6 +667,79 @@ export async function deletePodcast(id: string): Promise<boolean> {
   try {
     const supabase = createAdminClient();
     const { error } = await supabase.from('podcasts').delete().eq('id', id);
+    return !error;
+  } catch {
+    return false;
+  }
+}
+
+export async function getDocumentaries(options?: { publishedOnly?: boolean }): Promise<Documentary[]> {
+  if (!isSupabaseConfigured()) return [];
+
+  const { publishedOnly = false } = options || {};
+
+  try {
+    const supabase = !publishedOnly && (await isVerifiedAdmin())
+      ? createAdminClient()
+      : await createClient();
+
+    let query = supabase.from('documentaries').select('*');
+    if (publishedOnly) {
+      query = query.eq('is_published', true);
+    }
+
+    query = query.order('published_at', { ascending: false });
+    const { data, error } = await query;
+    if (error) {
+      console.warn('getDocumentaries fallback:', error.message);
+      return [];
+    }
+    return (data || []) as Documentary[];
+  } catch (err: any) {
+    if (err?.digest === 'DYNAMIC_SERVER_USAGE') throw err;
+    console.error('getDocumentaries exception:', err);
+    return [];
+  }
+}
+
+export async function saveDocumentary(docData: Partial<Documentary>): Promise<Documentary | null> {
+  if (!isSupabaseConfigured()) throw new Error('Supabase is not configured on the server.');
+
+  try {
+    const supabase = createAdminClient();
+    if (docData.id) {
+      const { id, ...fields } = docData;
+      const { data, error } = await supabase
+        .from('documentaries')
+        .update({ ...fields, updated_at: new Date().toISOString() })
+        .eq('id', id)
+        .select()
+        .single();
+      if (error) throw new Error('Could not update documentary: ' + error.message);
+      return data as Documentary;
+    } else {
+      const { data, error } = await supabase
+        .from('documentaries')
+        .insert({
+          ...docData,
+          published_at: docData.published_at || new Date().toISOString(),
+        })
+        .select()
+        .single();
+      if (error) throw new Error('Could not save documentary: ' + error.message);
+      return data as Documentary;
+    }
+  } catch (err) {
+    console.error('saveDocumentary exception:', err);
+    throw err;
+  }
+}
+
+export async function deleteDocumentary(id: string): Promise<boolean> {
+  if (!isSupabaseConfigured()) return false;
+  try {
+    const supabase = createAdminClient();
+    const { error } = await supabase.from('documentaries').delete().eq('id', id);
     return !error;
   } catch {
     return false;

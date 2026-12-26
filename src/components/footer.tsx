@@ -75,6 +75,13 @@ export function Footer() {
                 Podcasts
               </Link>
               <Link
+                href="/documentaries"
+                className="py-3.5 text-xs font-bold text-[#FAF2E7] hover:text-white uppercase tracking-[0.15em] transition-all duration-300 group flex items-center"
+              >
+                <ArrowRight className="w-3 h-3 text-[#F4B685] opacity-0 -ml-3 group-hover:opacity-100 group-hover:ml-0 transition-all duration-300 mr-2" />
+                Documentaries
+              </Link>
+              <Link
                 href="/authors"
                 className="py-3.5 text-xs font-bold text-[#FAF2E7] hover:text-white uppercase tracking-[0.15em] transition-all duration-300 group flex items-center"
               >

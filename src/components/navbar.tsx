@@ -331,6 +331,15 @@ export function Navbar() {
                 Podcasts
               </Link>
 
+              <Link
+                href="/documentaries"
+                className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors ${
+                  pathname.startsWith("/documentaries") ? "text-accent bg-accent-light font-bold" : "hover:text-accent hover:bg-accent-light/40"
+                }`}
+              >
+                Documentaries
+              </Link>
+
               {categories
                 .filter((cat) => {
                   const s = cat.slug.toLowerCase();
@@ -435,6 +444,12 @@ export function Navbar() {
               className="block px-3 py-2 text-sm font-semibold rounded-lg text-primary hover:bg-gray-50"
             >
               Podcasts
+            </Link>
+            <Link
+              href="/documentaries"
+              className="block px-3 py-2 text-sm font-semibold rounded-lg text-primary hover:bg-gray-50"
+            >
+              Documentaries
             </Link>
             <Link
               href="/authors"
