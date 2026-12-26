@@ -24,6 +24,10 @@ export async function middleware(req: NextRequest) {
         (pathname.startsWith("/api/posts") ||
           pathname.startsWith("/api/issues") ||
           pathname.startsWith("/api/categories") ||
+          pathname.startsWith("/api/topics") ||
+          pathname.startsWith("/api/podcasts") ||
+          pathname.startsWith("/api/documentaries") ||
+          pathname.startsWith("/api/settings") ||
           /^\/api\/comments\/[^/]+/.test(pathname)));
     if (adminOnly && !isAdmin) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

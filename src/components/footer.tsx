@@ -3,44 +3,61 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { ArrowRight, Send, CheckCircle2 } from "lucide-react";
-import type { Category } from "@/lib/types";
+import { DEFAULT_SECTION_VISIBILITY, type Category, type SectionVisibility } from "@/lib/types";
 
 export function Footer() {
-  const [email, setEmail] = useState("");
+  const [contact, setContact] = useState("");
+  const [feedback, setFeedback] = useState("");
   const [categories, setCategories] = useState<Category[]>([]);
+  const [sections, setSections] = useState<SectionVisibility>(DEFAULT_SECTION_VISIBILITY);
 
   useEffect(() => {
     fetch("/api/categories")
       .then((r) => r.json())
       .then((d) => { if (d.categories) setCategories(d.categories); })
       .catch(() => {});
+
+    const fetchSections = () => {
+      fetch("/api/settings/sections")
+        .then((r) => r.json())
+        .then((d) => { if (d.visibility) setSections(d.visibility); })
+        .catch(() => {});
+    };
+    fetchSections();
+    window.addEventListener("sections-changed", fetchSections);
+    return () => window.removeEventListener("sections-changed", fetchSections);
   }, []);
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
-  const [message, setMessage] = useState("");
+  const [statusMessage, setStatusMessage] = useState("");
 
-  const handleSubscribe = async (e: React.FormEvent) => {
+  const handleFeedback = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email || !email.includes("@")) return;
+    if (feedback.trim().length < 3) return;
 
     setStatus("loading");
+    setStatusMessage("");
     try {
-      const res = await fetch("/api/subscribe", {
+      const res = await fetch("/api/feedback", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({
+          contact: contact.trim(),
+          message: feedback.trim(),
+        }),
       });
       const data = await res.json();
       if (data.success) {
         setStatus("success");
-        setMessage(data.message || "Thank you for subscribing!");
-        setEmail("");
+        setStatusMessage(data.message || "Thank you for your feedback!");
+        setContact("");
+        setFeedback("");
       } else {
         setStatus("error");
-        setMessage(data.error || "Subscription failed. Please try again.");
+        setStatusMessage(data.error || "Could not send feedback. Please try again.");
       }
     } catch {
       setStatus("error");
-      setMessage("Subscription failed. Please try again.");
+      setStatusMessage("Could not send feedback. Please try again.");
     }
   };
 
@@ -67,20 +84,24 @@ export function Footer() {
               Explore
             </h3>
             <div className="divide-y divide-[#65340B]/60">
-              <Link
-                href="/podcasts"
-                className="py-3.5 text-xs font-bold text-[#FAF2E7] hover:text-white uppercase tracking-[0.15em] transition-all duration-300 group flex items-center"
-              >
-                <ArrowRight className="w-3 h-3 text-[#F4B685] opacity-0 -ml-3 group-hover:opacity-100 group-hover:ml-0 transition-all duration-300 mr-2" />
-                Podcasts
-              </Link>
-              <Link
-                href="/documentaries"
-                className="py-3.5 text-xs font-bold text-[#FAF2E7] hover:text-white uppercase tracking-[0.15em] transition-all duration-300 group flex items-center"
-              >
-                <ArrowRight className="w-3 h-3 text-[#F4B685] opacity-0 -ml-3 group-hover:opacity-100 group-hover:ml-0 transition-all duration-300 mr-2" />
-                Documentaries
-              </Link>
+              {sections.podcasts && (
+                <Link
+                  href="/podcasts"
+                  className="py-3.5 text-xs font-bold text-[#FAF2E7] hover:text-white uppercase tracking-[0.15em] transition-all duration-300 group flex items-center"
+                >
+                  <ArrowRight className="w-3 h-3 text-[#F4B685] opacity-0 -ml-3 group-hover:opacity-100 group-hover:ml-0 transition-all duration-300 mr-2" />
+                  Podcasts
+                </Link>
+              )}
+              {sections.documentaries && (
+                <Link
+                  href="/documentaries"
+                  className="py-3.5 text-xs font-bold text-[#FAF2E7] hover:text-white uppercase tracking-[0.15em] transition-all duration-300 group flex items-center"
+                >
+                  <ArrowRight className="w-3 h-3 text-[#F4B685] opacity-0 -ml-3 group-hover:opacity-100 group-hover:ml-0 transition-all duration-300 mr-2" />
+                  Documentaries
+                </Link>
+              )}
               <Link
                 href="/authors"
                 className="py-3.5 text-xs font-bold text-[#FAF2E7] hover:text-white uppercase tracking-[0.15em] transition-all duration-300 group flex items-center"
@@ -88,13 +109,15 @@ export function Footer() {
                 <ArrowRight className="w-3 h-3 text-[#F4B685] opacity-0 -ml-3 group-hover:opacity-100 group-hover:ml-0 transition-all duration-300 mr-2" />
                 Authors
               </Link>
-              <Link
-                href="/about"
-                className="py-3.5 text-xs font-bold text-[#FAF2E7] hover:text-white uppercase tracking-[0.15em] transition-all duration-300 group flex items-center"
-              >
-                <ArrowRight className="w-3 h-3 text-[#F4B685] opacity-0 -ml-3 group-hover:opacity-100 group-hover:ml-0 transition-all duration-300 mr-2" />
-                About Us
-              </Link>
+              {sections.about && (
+                <Link
+                  href="/about"
+                  className="py-3.5 text-xs font-bold text-[#FAF2E7] hover:text-white uppercase tracking-[0.15em] transition-all duration-300 group flex items-center"
+                >
+                  <ArrowRight className="w-3 h-3 text-[#F4B685] opacity-0 -ml-3 group-hover:opacity-100 group-hover:ml-0 transition-all duration-300 mr-2" />
+                  About Us
+                </Link>
+              )}
               <Link
                 href="/contact"
                 className="py-3.5 text-xs font-bold text-[#FAF2E7] hover:text-white uppercase tracking-[0.15em] transition-all duration-300 group flex items-center"
@@ -103,7 +126,7 @@ export function Footer() {
                 Contact & Feedback
               </Link>
               <a
-                href="mailto:info@alirshad.in?subject=Content Submission Proposal"
+                href="mailto:alirshadwebmonthly@gmail.com?subject=Content Submission Proposal"
                 className="py-3.5 text-xs font-bold text-[#FAF2E7] hover:text-white uppercase tracking-[0.15em] transition-all duration-300 group flex items-center"
               >
                 <ArrowRight className="w-3 h-3 text-[#F4B685] opacity-0 -ml-3 group-hover:opacity-100 group-hover:ml-0 transition-all duration-300 mr-2" />
@@ -127,55 +150,98 @@ export function Footer() {
                   <Link
                     key={cat.id}
                     href={`/category/${cat.slug}`}
-                    className="text-xs text-[#E7C3AB]/85 hover:text-white hover:underline transition-colors py-1"
+                    className="text-xs text-[#E7C3AB]/85 hover:text-white hover:underline transition-colors py-1 uppercase tracking-wider"
                   >
                     {cat.name}
                   </Link>
                 ))}
+              {sections.issues && (
+                <Link
+                  href="/issues"
+                  className="text-xs text-[#E7C3AB]/85 hover:text-white hover:underline transition-colors py-1 uppercase tracking-wider"
+                >
+                  Issues
+                </Link>
+              )}
+              {sections.podcasts && (
+                <Link
+                  href="/podcasts"
+                  className="text-xs text-[#E7C3AB]/85 hover:text-white hover:underline transition-colors py-1 uppercase tracking-wider"
+                >
+                  Podcasts
+                </Link>
+              )}
+              {sections.documentaries && (
+                <Link
+                  href="/documentaries"
+                  className="text-xs text-[#E7C3AB]/85 hover:text-white hover:underline transition-colors py-1 uppercase tracking-wider"
+                >
+                  Documentaries
+                </Link>
+              )}
+              {sections.topics && (
+                <Link
+                  href="/topics"
+                  className="text-xs text-[#E7C3AB]/85 hover:text-white hover:underline transition-colors py-1 uppercase tracking-wider"
+                >
+                  Topics
+                </Link>
+              )}
             </div>
           </div>
 
-          {/* Column 3: Newsletter & Mission */}
+          {/* Column 3: Reader Feedback & Community */}
           <div className="flex flex-col">
             <h3 className="text-xs font-bold uppercase tracking-[0.2em] text-[#E7C3AB] mb-4">
-              Newsletter
+              Feedback
             </h3>
             <p className="text-xs text-[#E7C3AB]/85 leading-relaxed mb-4">
-              Stay connected with thoughtful perspectives, deep literary engagements, and critical essays delivered directly to your inbox.
+              Share your thoughts, suggestions, or reader feedback with our editorial team.
             </p>
 
-            <form onSubmit={handleSubscribe} className="space-y-3">
-              <div className="relative">
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Your email address..."
-                  required
-                  className="w-full px-4 py-2.5 bg-[#452003]/80 border border-[#65340B] rounded-xl text-xs text-white placeholder:text-[#E7C3AB]/50 focus:outline-none focus:border-[#F4B685]"
-                />
+            <form onSubmit={handleFeedback} className="space-y-3">
+              <input
+                type="text"
+                value={contact}
+                onChange={(e) => setContact(e.target.value)}
+                placeholder="Name or email (optional)"
+                className="block w-full px-4 py-2.5 bg-[#3B1B02]/70 border border-[#7A4419]/80 rounded-xl text-xs text-white placeholder:text-[#E7C3AB]/55 focus:outline-none focus:border-[#F4B685] focus:bg-[#3B1B02] transition-colors"
+              />
+              <textarea
+                rows={3}
+                value={feedback}
+                onChange={(e) => setFeedback(e.target.value)}
+                placeholder="Write your feedback..."
+                required
+                className="block w-full px-4 py-3 bg-[#3B1B02]/70 border border-[#7A4419]/80 rounded-xl text-xs text-white placeholder:text-[#E7C3AB]/55 focus:outline-none focus:border-[#F4B685] focus:bg-[#3B1B02] transition-colors resize-none leading-relaxed"
+              />
+              <div className="flex items-center justify-between gap-3 pt-1">
+                <div className="flex-1 min-w-0">
+                  {status === "success" && (
+                    <p className="text-xs text-green-300 flex items-center gap-1.5">
+                      <CheckCircle2 className="w-3.5 h-3.5 flex-shrink-0" />
+                      <span>{statusMessage}</span>
+                    </p>
+                  )}
+                  {status === "error" && (
+                    <p className="text-xs text-red-300">{statusMessage}</p>
+                  )}
+                </div>
                 <button
                   type="submit"
                   disabled={status === "loading"}
-                  className="absolute right-1.5 top-1/2 -translate-y-1/2 px-3 py-1.5 bg-accent hover:bg-[#F4B685] hover:text-[#452003] text-white text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5 disabled:opacity-60"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-accent hover:bg-[#F4B685] hover:text-[#452003] text-white text-xs font-semibold rounded-xl shadow-sm transition-all disabled:opacity-60 shrink-0"
                 >
-                  {status === "loading" ? "..." : <Send className="w-3.5 h-3.5" />}
+                  <span>{status === "loading" ? "Sending..." : "Send Feedback"}</span>
+                  <Send className="w-3.5 h-3.5" />
                 </button>
               </div>
-              {status === "success" && (
-                <p className="text-xs text-green-300 flex items-center gap-1">
-                  <CheckCircle2 className="w-3.5 h-3.5" /> {message}
-                </p>
-              )}
-              {status === "error" && (
-                <p className="text-xs text-red-300">{message}</p>
-              )}
             </form>
 
             <div className="mt-8 pt-6 border-t border-[#65340B]/70">
               <span className="text-[11px] text-[#E7C3AB]/70 block mb-2 uppercase tracking-wider">Community</span>
               <a
-                href="https://chat.whatsapp.com/Gj9KdYNHJaj7BHGxlU4DFI"
+                href="https://chat.whatsapp.com/KfuGEUkyS6E7HiZcClmglW?s=sh&p=a&iam=2"
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-2 text-xs text-[#F4B685] hover:text-white font-medium transition-colors"

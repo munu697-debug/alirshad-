@@ -117,3 +117,32 @@ export interface Documentary {
   created_at?: string;
   updated_at?: string;
 }
+
+export interface Topic {
+  id: string;
+  title: string;
+  slug: string;
+  description?: string;
+  is_published: boolean;
+  display_order: number;
+  posts_count?: number;
+  posts?: Post[];
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface SectionVisibility {
+  issues: boolean;
+  podcasts: boolean;
+  documentaries: boolean;
+  topics: boolean;
+  about: boolean;
+}
+
+export const DEFAULT_SECTION_VISIBILITY: SectionVisibility = {
+  issues: true,
+  podcasts: true,
+  documentaries: true,
+  topics: true,
+  about: true,
+};

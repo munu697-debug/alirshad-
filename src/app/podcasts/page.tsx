@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { Mic, Calendar, ExternalLink } from "lucide-react";
-import { getPodcasts } from "@/lib/db-service";
+import { getPodcasts, getSectionVisibility } from "@/lib/db-service";
 import { getYouTubeEmbedUrl } from "@/lib/youtube";
 import { formatDate } from "@/lib/utils";
 
@@ -12,6 +13,9 @@ export const metadata: Metadata = {
 };
 
 export default async function PodcastsPage() {
+  const visibility = await getSectionVisibility();
+  if (!visibility.podcasts) notFound();
+
   const podcasts = await getPodcasts({ publishedOnly: true });
   const [featuredPodcast, ...otherPodcasts] = podcasts;
 

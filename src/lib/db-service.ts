@@ -2,7 +2,7 @@ import { createClient } from './supabase/server';
 import { createAdminClient } from './supabase/admin';
 import { cookies } from 'next/headers';
 import { ADMIN_COOKIE, verifyAdminToken } from './auth';
-import { Post, Category, Comment, Subscriber, Issue, Podcast, Documentary } from './types';
+import { Post, Category, Comment, Subscriber, Issue, Podcast, Documentary, Topic, SectionVisibility, DEFAULT_SECTION_VISIBILITY } from './types';
 
 function isSupabaseConfigured(): boolean {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -744,4 +744,220 @@ export async function deleteDocumentary(id: string): Promise<boolean> {
   } catch {
     return false;
   }
+}
+
+export async function getTopics(options?: { publishedOnly?: boolean }): Promise<Topic[]> {
+  if (!isSupabaseConfigured()) return [];
+
+  const { publishedOnly = false } = options || {};
+
+  try {
+    const supabase = !publishedOnly && (await isVerifiedAdmin())
+      ? createAdminClient()
+      : await createClient();
+
+    let query = supabase
+      .from('topics')
+      .select('*, topic_posts(position, posts(*, categories(id, name, slug)))')
+      .order('display_order', { ascending: true })
+      .order('created_at', { ascending: false });
+
+    if (publishedOnly) {
+      query = query.eq('is_published', true);
+    }
+
+    const { data, error } = await query;
+    if (error || !data) {
+      console.warn('getTopics fallback:', error?.message);
+      return [];
+    }
+
+    return data.map((item: any) => {
+      const rawLinks = Array.isArray(item.topic_posts) ? item.topic_posts : [];
+      const sortedLinks = [...rawLinks].sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
+      const posts = sortedLinks
+        .map((tp: any) => (tp.posts ? withCategory(tp.posts) : null))
+        .filter((p: Post | null): p is Post => Boolean(p && (!publishedOnly || p.status === 'published')));
+
+      const { topic_posts: _ignored, ...rest } = item;
+      return {
+        ...rest,
+        posts_count: posts.length,
+        posts,
+      } as Topic;
+    });
+  } catch (err: any) {
+    if (err?.digest === 'DYNAMIC_SERVER_USAGE') throw err;
+    console.error('getTopics exception:', err);
+    return [];
+  }
+}
+
+export async function getTopicBySlug(slug: string): Promise<Topic | null> {
+  if (!isSupabaseConfigured()) return null;
+
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from('topics')
+      .select('*, topic_posts(position, posts(*, categories(id, name, slug)))')
+      .eq('slug', decodeURIComponent(slug))
+      .eq('is_published', true)
+      .single();
+
+    if (error || !data) return null;
+
+    const rawLinks = Array.isArray((data as any).topic_posts) ? (data as any).topic_posts : [];
+    const sortedLinks = [...rawLinks].sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
+    const posts = sortedLinks
+      .map((tp: any) => (tp.posts ? withCategory(tp.posts) : null))
+      .filter((p: Post | null): p is Post => Boolean(p && p.status === 'published'));
+
+    const { topic_posts: _ignored, ...rest } = data as any;
+    return {
+      ...rest,
+      posts_count: posts.length,
+      posts,
+    } as Topic;
+  } catch (err: any) {
+    if (err?.digest === 'DYNAMIC_SERVER_USAGE') throw err;
+    return null;
+  }
+}
+
+export async function saveTopic(topicData: Partial<Topic>): Promise<Topic | null> {
+  if (!isSupabaseConfigured()) throw new Error('Supabase is not configured on the server.');
+
+  try {
+    const supabase = createAdminClient();
+    if (topicData.id) {
+      const { id, posts: _p, posts_count: _pc, ...fields } = topicData;
+      const { data, error } = await supabase
+        .from('topics')
+        .update({ ...fields, updated_at: new Date().toISOString() })
+        .eq('id', id)
+        .select()
+        .single();
+      if (error) throw new Error('Could not update topic: ' + error.message);
+      return { ...(data as Topic), posts: [], posts_count: 0 };
+    } else {
+      const { posts: _p, posts_count: _pc, ...fields } = topicData;
+      const { data, error } = await supabase
+        .from('topics')
+        .insert(fields)
+        .select()
+        .single();
+      if (error) throw new Error('Could not save topic: ' + error.message);
+      return { ...(data as Topic), posts: [], posts_count: 0 };
+    }
+  } catch (err) {
+    console.error('saveTopic exception:', err);
+    throw err;
+  }
+}
+
+export async function deleteTopic(id: string): Promise<boolean> {
+  if (!isSupabaseConfigured()) return false;
+  try {
+    const supabase = createAdminClient();
+    const { error } = await supabase.from('topics').delete().eq('id', id);
+    return !error;
+  } catch {
+    return false;
+  }
+}
+
+export async function addPostToTopic(topicId: string, postId: string): Promise<void> {
+  if (!isSupabaseConfigured()) throw new Error('Supabase is not configured on the server.');
+  const supabase = createAdminClient();
+
+  const { data: existing } = await supabase
+    .from('topic_posts')
+    .select('position')
+    .eq('topic_id', topicId)
+    .order('position', { ascending: false })
+    .limit(1);
+
+  const nextPosition = existing && existing.length > 0 ? (existing[0].position ?? 0) + 1 : 0;
+
+  const { error } = await supabase
+    .from('topic_posts')
+    .upsert({ topic_id: topicId, post_id: postId, position: nextPosition }, { onConflict: 'topic_id,post_id' });
+
+  if (error) throw new Error('Could not add article to topic: ' + error.message);
+}
+
+export async function removePostFromTopic(topicId: string, postId: string): Promise<void> {
+  if (!isSupabaseConfigured()) throw new Error('Supabase is not configured on the server.');
+  const supabase = createAdminClient();
+  const { error } = await supabase
+    .from('topic_posts')
+    .delete()
+    .eq('topic_id', topicId)
+    .eq('post_id', postId);
+
+  if (error) throw new Error('Could not remove article from topic: ' + error.message);
+}
+
+export async function reorderTopicPosts(topicId: string, postIds: string[]): Promise<void> {
+  if (!isSupabaseConfigured()) throw new Error('Supabase is not configured on the server.');
+  const supabase = createAdminClient();
+
+  await Promise.all(
+    postIds.map((postId, index) =>
+      supabase
+        .from('topic_posts')
+        .update({ position: index })
+        .eq('topic_id', topicId)
+        .eq('post_id', postId)
+    )
+  );
+}
+
+export async function getSectionVisibility(): Promise<SectionVisibility> {
+  if (!isSupabaseConfigured()) return DEFAULT_SECTION_VISIBILITY;
+
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from('site_settings')
+      .select('value')
+      .eq('key', 'section_visibility')
+      .single();
+
+    if (error || !data?.value) {
+      return DEFAULT_SECTION_VISIBILITY;
+    }
+
+    return {
+      ...DEFAULT_SECTION_VISIBILITY,
+      ...(typeof data.value === 'object' ? data.value : {}),
+    };
+  } catch {
+    return DEFAULT_SECTION_VISIBILITY;
+  }
+}
+
+export async function saveSectionVisibility(visibility: Partial<SectionVisibility>): Promise<SectionVisibility> {
+  if (!isSupabaseConfigured()) throw new Error('Supabase is not configured on the server.');
+
+  const current = await getSectionVisibility();
+  const next: SectionVisibility = {
+    issues: typeof visibility.issues === 'boolean' ? visibility.issues : current.issues,
+    podcasts: typeof visibility.podcasts === 'boolean' ? visibility.podcasts : current.podcasts,
+    documentaries: typeof visibility.documentaries === 'boolean' ? visibility.documentaries : current.documentaries,
+    topics: typeof visibility.topics === 'boolean' ? visibility.topics : current.topics,
+    about: typeof visibility.about === 'boolean' ? visibility.about : current.about,
+  };
+
+  const supabase = createAdminClient();
+  const { error } = await supabase
+    .from('site_settings')
+    .upsert(
+      { key: 'section_visibility', value: next, updated_at: new Date().toISOString() },
+      { onConflict: 'key' }
+    );
+
+  if (error) throw new Error('Could not save section visibility: ' + error.message);
+  return next;
 }

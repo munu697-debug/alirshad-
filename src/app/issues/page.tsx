@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { BookOpen, Calendar, ArrowRight, Layers } from "lucide-react";
-import { getIssues, getPosts } from "@/lib/db-service";
+import { getIssues, getPosts, getSectionVisibility } from "@/lib/db-service";
 import { sanitizeArticleHtml } from "@/lib/sanitize";
 import { IssueActions } from "@/components/issue-actions";
 import type { Metadata } from "next";
@@ -13,6 +14,9 @@ export const metadata: Metadata = {
 export const revalidate = 60;
 
 export default async function IssuesPage() {
+  const visibility = await getSectionVisibility();
+  if (!visibility.issues) notFound();
+
   const issues = await getIssues({ publishedOnly: true });
   const latestIssue = issues.find((i) => i.is_latest) || (issues.length > 0 ? issues[0] : null);
 

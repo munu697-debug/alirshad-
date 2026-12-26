@@ -14,6 +14,7 @@ import {
   BookOpen,
   Mic,
   Film,
+  ListMusic,
   LogOut,
   Loader2,
 } from "lucide-react";
@@ -73,6 +74,7 @@ export default function DashboardLayout({
     { href: "/dashboard/issues", label: "Issues", icon: BookOpen },
     { href: "/dashboard/podcasts", label: "Podcasts", icon: Mic },
     { href: "/dashboard/documentaries", label: "Documentaries", icon: Film },
+    { href: "/dashboard/archive", label: "Archive (Topics)", icon: ListMusic },
     { href: "/dashboard/categories", label: "Categories", icon: FolderTree },
     { href: "/dashboard/comments", label: "Responses", icon: MessageSquare },
     { href: "/dashboard/subscribers", label: "Subscribers", icon: Users },

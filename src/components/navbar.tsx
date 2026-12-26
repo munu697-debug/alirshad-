@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Search, Menu, X, LayoutDashboard, LogOut, ChevronDown, User } from "lucide-react";
-import type { Category } from "@/lib/types";
+import { DEFAULT_SECTION_VISIBILITY, type Category, type SectionVisibility } from "@/lib/types";
 
 interface AuthUser {
   email: string;
@@ -21,6 +21,7 @@ export function Navbar() {
   const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [categories, setCategories] = useState<Category[]>([]);
+  const [sections, setSections] = useState<SectionVisibility>(DEFAULT_SECTION_VISIBILITY);
   const pathname = usePathname();
   const router = useRouter();
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -52,6 +53,16 @@ export function Navbar() {
       .then((r) => r.json())
       .then((d) => { if (d.categories) setCategories(d.categories); })
       .catch(() => {});
+
+    const fetchSections = () => {
+      fetch("/api/settings/sections")
+        .then((r) => r.json())
+        .then((d) => { if (d.visibility) setSections(d.visibility); })
+        .catch(() => {});
+    };
+    fetchSections();
+    window.addEventListener("sections-changed", fetchSections);
+    return () => window.removeEventListener("sections-changed", fetchSections);
   }, []);
 
   useEffect(() => {
@@ -304,41 +315,60 @@ export function Navbar() {
                 Home
               </Link>
 
-              <Link
-                href="/about"
-                className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors ${
-                  pathname === "/about" ? "text-accent bg-accent-light font-bold" : "hover:text-accent hover:bg-accent-light/40"
-                }`}
-              >
-                About
-              </Link>
+              {sections.about && (
+                <Link
+                  href="/about"
+                  className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors ${
+                    pathname === "/about" ? "text-accent bg-accent-light font-bold" : "hover:text-accent hover:bg-accent-light/40"
+                  }`}
+                >
+                  About
+                </Link>
+              )}
 
-              <Link
-                href="/issues"
-                className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors ${
-                  pathname.startsWith("/issue") ? "text-accent bg-accent-light font-bold" : "hover:text-accent hover:bg-accent-light/40"
-                }`}
-              >
-                Issues
-              </Link>
+              {sections.issues && (
+                <Link
+                  href="/issues"
+                  className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors ${
+                    pathname.startsWith("/issue") ? "text-accent bg-accent-light font-bold" : "hover:text-accent hover:bg-accent-light/40"
+                  }`}
+                >
+                  Issues
+                </Link>
+              )}
 
-              <Link
-                href="/podcasts"
-                className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors ${
-                  pathname.startsWith("/podcasts") ? "text-accent bg-accent-light font-bold" : "hover:text-accent hover:bg-accent-light/40"
-                }`}
-              >
-                Podcasts
-              </Link>
+              {sections.podcasts && (
+                <Link
+                  href="/podcasts"
+                  className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors ${
+                    pathname.startsWith("/podcasts") ? "text-accent bg-accent-light font-bold" : "hover:text-accent hover:bg-accent-light/40"
+                  }`}
+                >
+                  Podcasts
+                </Link>
+              )}
 
-              <Link
-                href="/documentaries"
-                className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors ${
-                  pathname.startsWith("/documentaries") ? "text-accent bg-accent-light font-bold" : "hover:text-accent hover:bg-accent-light/40"
-                }`}
-              >
-                Documentaries
-              </Link>
+              {sections.documentaries && (
+                <Link
+                  href="/documentaries"
+                  className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors ${
+                    pathname.startsWith("/documentaries") ? "text-accent bg-accent-light font-bold" : "hover:text-accent hover:bg-accent-light/40"
+                  }`}
+                >
+                  Documentaries
+                </Link>
+              )}
+
+              {sections.topics && (
+                <Link
+                  href="/topics"
+                  className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors ${
+                    pathname.startsWith("/topics") ? "text-accent bg-accent-light font-bold" : "hover:text-accent hover:bg-accent-light/40"
+                  }`}
+                >
+                  Topics
+                </Link>
+              )}
 
               {categories
                 .filter((cat) => {
@@ -427,30 +457,46 @@ export function Navbar() {
             >
               Home
             </Link>
-            <Link
-              href="/about"
-              className="block px-3 py-2 text-sm font-semibold rounded-lg text-primary hover:bg-gray-50"
-            >
-              About Us
-            </Link>
-            <Link
-              href="/issues"
-              className="block px-3 py-2 text-sm font-semibold rounded-lg text-primary hover:bg-gray-50"
-            >
-              Issues
-            </Link>
-            <Link
-              href="/podcasts"
-              className="block px-3 py-2 text-sm font-semibold rounded-lg text-primary hover:bg-gray-50"
-            >
-              Podcasts
-            </Link>
-            <Link
-              href="/documentaries"
-              className="block px-3 py-2 text-sm font-semibold rounded-lg text-primary hover:bg-gray-50"
-            >
-              Documentaries
-            </Link>
+            {sections.about && (
+              <Link
+                href="/about"
+                className="block px-3 py-2 text-sm font-semibold rounded-lg text-primary hover:bg-gray-50"
+              >
+                About Us
+              </Link>
+            )}
+            {sections.issues && (
+              <Link
+                href="/issues"
+                className="block px-3 py-2 text-sm font-semibold rounded-lg text-primary hover:bg-gray-50"
+              >
+                Issues
+              </Link>
+            )}
+            {sections.podcasts && (
+              <Link
+                href="/podcasts"
+                className="block px-3 py-2 text-sm font-semibold rounded-lg text-primary hover:bg-gray-50"
+              >
+                Podcasts
+              </Link>
+            )}
+            {sections.documentaries && (
+              <Link
+                href="/documentaries"
+                className="block px-3 py-2 text-sm font-semibold rounded-lg text-primary hover:bg-gray-50"
+              >
+                Documentaries
+              </Link>
+            )}
+            {sections.topics && (
+              <Link
+                href="/topics"
+                className="block px-3 py-2 text-sm font-semibold rounded-lg text-primary hover:bg-gray-50"
+              >
+                Topics
+              </Link>
+            )}
             <Link
               href="/authors"
               className="block px-3 py-2 text-sm font-semibold rounded-lg text-primary hover:bg-gray-50"

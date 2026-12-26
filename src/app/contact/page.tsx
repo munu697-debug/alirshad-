@@ -44,7 +44,7 @@ export default function ContactPage() {
             <MessageCircle className="w-5 h-5 text-green-600 mb-2" />
             <h4 className="font-bold text-sm text-primary mb-1">WhatsApp Community</h4>
             <a
-              href="https://chat.whatsapp.com/Gj9KdYNHJaj7BHGxlU4DFI"
+              href="https://chat.whatsapp.com/KfuGEUkyS6E7HiZcClmglW?s=sh&p=a&iam=2"
               target="_blank"
               rel="noreferrer"
               className="text-xs text-green-600 hover:underline inline-block mt-1 font-medium"

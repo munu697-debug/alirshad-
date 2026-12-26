@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { Film, Calendar, ExternalLink } from "lucide-react";
-import { getDocumentaries } from "@/lib/db-service";
+import { getDocumentaries, getSectionVisibility } from "@/lib/db-service";
 import { getYouTubeEmbedUrl } from "@/lib/youtube";
 import { formatDate } from "@/lib/utils";
 
@@ -12,6 +13,9 @@ export const metadata: Metadata = {
 };
 
 export default async function DocumentariesPage() {
+  const visibility = await getSectionVisibility();
+  if (!visibility.documentaries) notFound();
+
   const documentaries = await getDocumentaries({ publishedOnly: true });
   const [featuredDoc, ...otherDocs] = documentaries;
 
@@ -19,16 +23,9 @@ export default async function DocumentariesPage() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-14 animate-fade-in">
       {/* Page Header */}
       <div className="text-center max-w-2xl mx-auto mb-12">
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent-light text-[#65340B] text-[11px] font-bold uppercase tracking-widest mb-3">
-          <Film className="w-3.5 h-3.5 text-accent" />
-          <span>Al Irshad Documentaries</span>
-        </span>
-        <h1 className="text-3xl sm:text-4xl font-serif font-bold text-primary mb-3">
+        <h1 className="text-3xl sm:text-4xl font-serif font-bold text-primary">
           Documentaries &amp; Visual Stories
         </h1>
-        <p className="text-xs sm:text-sm text-secondary leading-relaxed">
-          Watch our documentary films, historical features, and field stories directly here.
-        </p>
       </div>
 
       {documentaries.length === 0 ? (
