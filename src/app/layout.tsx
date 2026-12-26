@@ -12,10 +12,10 @@ export const metadata: Metadata = {
     icon: [
       { url: "/favicon.ico" },
       { url: "/favicon.webp", type: "image/webp" },
-      { url: "/icon.png", type: "image/png" },
+      { url: "/icon.webp", type: "image/webp" },
     ],
     shortcut: "/favicon.ico",
-    apple: "/icon.png",
+    apple: "/icon.webp",
   },
 };
 
@@ -29,7 +29,7 @@ export default function RootLayout({
       <head>
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="icon" href="/favicon.webp" type="image/webp" />
-        <link rel="apple-touch-icon" href="/icon.png" />
+        <link rel="apple-touch-icon" href="/icon.webp" />
         <link
           rel="preload"
           href="/Manjari/Manjari-Regular.ttf"
