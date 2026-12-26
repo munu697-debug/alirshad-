@@ -17,8 +17,8 @@ export async function generateMetadata({ params }: TopicDetailProps): Promise<Me
   if (!topic) return { title: "Topic Not Found | Al Irshad" };
 
   return {
-    title: `${topic.title} | Topics | Al Irshad`,
-    description: topic.description || `Curated reading playlist: ${topic.title}`,
+    title: `${topic.title} | Archive | Al Irshad`,
+    description: topic.description || `Curated archive collection: ${topic.title}`,
   };
 }
 
@@ -40,14 +40,14 @@ export default async function TopicDetailPage({ params }: TopicDetailProps) {
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-secondary hover:text-accent transition-colors mb-6"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          <span>All Topics</span>
+          <span>Back to Archive</span>
         </Link>
 
         <div className="bg-[#FFFBF6] rounded-3xl border border-[#E7C3AB]/60 p-6 sm:p-8 shadow-card">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent-light text-[#65340B] text-[10px] font-bold uppercase tracking-widest mb-3">
             <ListMusic className="w-3.5 h-3.5 text-accent" />
             <span>
-              Topic Playlist • {posts.length} {posts.length === 1 ? "Article" : "Articles"}
+              Archive • {posts.length} {posts.length === 1 ? "Article" : "Articles"}
             </span>
           </span>
           <h1 className="text-2xl sm:text-3xl font-bold font-malayalam text-primary leading-snug mb-2">

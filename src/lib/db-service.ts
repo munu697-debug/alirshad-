@@ -2,7 +2,7 @@ import { createClient } from './supabase/server';
 import { createAdminClient } from './supabase/admin';
 import { cookies } from 'next/headers';
 import { ADMIN_COOKIE, verifyAdminToken } from './auth';
-import { Post, Category, Comment, Subscriber, Issue, Podcast, Documentary, Topic, SectionVisibility, DEFAULT_SECTION_VISIBILITY } from './types';
+import { Post, Category, Comment, Subscriber, Issue, Podcast, Documentary, Topic, SectionVisibility, DEFAULT_SECTION_VISIBILITY, Feedback } from './types';
 
 function isSupabaseConfigured(): boolean {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -960,4 +960,69 @@ export async function saveSectionVisibility(visibility: Partial<SectionVisibilit
 
   if (error) throw new Error('Could not save section visibility: ' + error.message);
   return next;
+}
+
+export async function getFeedbacks(): Promise<Feedback[]> {
+  if (!isSupabaseConfigured()) return [];
+  try {
+    const supabase = createAdminClient();
+    const { data, error } = await supabase
+      .from('feedbacks')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error || !data) return [];
+    return data as Feedback[];
+  } catch {
+    return [];
+  }
+}
+
+export async function saveFeedback(contact: string, message: string): Promise<Feedback | null> {
+  if (!isSupabaseConfigured()) return null;
+  try {
+    const supabase = createAdminClient();
+    const { data, error } = await supabase
+      .from('feedbacks')
+      .insert({
+        contact: contact || null,
+        message,
+        is_read: false,
+      })
+      .select()
+      .single();
+
+    if (error) {
+      console.warn('saveFeedback error:', error.message);
+      return null;
+    }
+    return data as Feedback;
+  } catch {
+    return null;
+  }
+}
+
+export async function updateFeedbackRead(id: string, isRead: boolean): Promise<boolean> {
+  if (!isSupabaseConfigured()) return false;
+  try {
+    const supabase = createAdminClient();
+    const { error } = await supabase
+      .from('feedbacks')
+      .update({ is_read: isRead })
+      .eq('id', id);
+    return !error;
+  } catch {
+    return false;
+  }
+}
+
+export async function deleteFeedback(id: string): Promise<boolean> {
+  if (!isSupabaseConfigured()) return false;
+  try {
+    const supabase = createAdminClient();
+    const { error } = await supabase.from('feedbacks').delete().eq('id', id);
+    return !error;
+  } catch {
+    return false;
+  }
 }

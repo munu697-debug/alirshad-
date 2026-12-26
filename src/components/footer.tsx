@@ -126,7 +126,9 @@ export function Footer() {
                 Contact & Feedback
               </Link>
               <a
-                href="mailto:alirshadwebmonthly@gmail.com?subject=Content Submission Proposal"
+                href="https://mail.google.com/mail/?view=cm&to=alirshadwebmonthly@gmail.com&su=Content%20Submission%20Proposal"
+                target="_blank"
+                rel="noreferrer"
                 className="py-3.5 text-xs font-bold text-[#FAF2E7] hover:text-white uppercase tracking-[0.15em] transition-all duration-300 group flex items-center"
               >
                 <ArrowRight className="w-3 h-3 text-[#F4B685] opacity-0 -ml-3 group-hover:opacity-100 group-hover:ml-0 transition-all duration-300 mr-2" />
@@ -184,7 +186,7 @@ export function Footer() {
                   href="/topics"
                   className="text-xs text-[#E7C3AB]/85 hover:text-white hover:underline transition-colors py-1 uppercase tracking-wider"
                 >
-                  Topics
+                  Archive
                 </Link>
               )}
             </div>

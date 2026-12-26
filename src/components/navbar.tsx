@@ -366,7 +366,7 @@ export function Navbar() {
                     pathname.startsWith("/topics") ? "text-accent bg-accent-light font-bold" : "hover:text-accent hover:bg-accent-light/40"
                   }`}
                 >
-                  Topics
+                  Archive
                 </Link>
               )}
 
@@ -494,7 +494,7 @@ export function Navbar() {
                 href="/topics"
                 className="block px-3 py-2 text-sm font-semibold rounded-lg text-primary hover:bg-gray-50"
               >
-                Topics
+                Archive
               </Link>
             )}
             <Link

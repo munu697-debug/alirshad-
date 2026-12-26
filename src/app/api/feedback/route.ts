@@ -1,6 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { Resend } from "resend";
 import { getAdminEmail, getSenderEmail } from "@/lib/email";
+import { requireAdmin } from "@/lib/auth";
+import { getFeedbacks, saveFeedback } from "@/lib/db-service";
+
+export async function GET(req: NextRequest) {
+  const denied = await requireAdmin(req);
+  if (denied) return denied;
+
+  const feedbacks = await getFeedbacks();
+  return NextResponse.json({ feedbacks });
+}
 
 export async function POST(req: NextRequest) {
   try {
@@ -14,6 +25,9 @@ export async function POST(req: NextRequest) {
         { status: 400 }
       );
     }
+
+    await saveFeedback(contact, message);
+    revalidatePath("/dashboard/feedback");
 
     const apiKey = process.env.RESEND_API_KEY;
     if (apiKey) {

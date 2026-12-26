@@ -13,7 +13,7 @@ const SECTION_META: Array<{
   { key: "issues", label: "Issues", description: "Magazine editions & flipbooks" },
   { key: "podcasts", label: "Podcasts", description: "YouTube video podcast episodes" },
   { key: "documentaries", label: "Documentaries", description: "Documentary films & visual stories" },
-  { key: "topics", label: "Topics (Playlists)", description: "Curated article playlists from Archive" },
+  { key: "topics", label: "Archive", description: "Curated article playlists" },
   { key: "about", label: "About", description: "About Al Irshad page" },
 ];
 

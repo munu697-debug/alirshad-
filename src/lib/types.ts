@@ -146,3 +146,11 @@ export const DEFAULT_SECTION_VISIBILITY: SectionVisibility = {
   topics: true,
   about: true,
 };
+
+export interface Feedback {
+  id: string;
+  contact?: string;
+  message: string;
+  is_read: boolean;
+  created_at: string;
+}

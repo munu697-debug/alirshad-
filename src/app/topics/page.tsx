@@ -7,8 +7,8 @@ import { getTopics, getSectionVisibility } from "@/lib/db-service";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "Topics & Curated Playlists | Al Irshad",
-  description: "Browse curated topic playlists and article series on Al Irshad.",
+  title: "Archive | Al Irshad",
+  description: "Browse curated archive collections on Al Irshad.",
 };
 
 export default async function TopicsPage() {
@@ -21,25 +21,15 @@ export default async function TopicsPage() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-14 animate-fade-in">
       {/* Page Header */}
       <div className="text-center max-w-2xl mx-auto mb-12">
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent-light text-[#65340B] text-[11px] font-bold uppercase tracking-widest mb-3">
-          <ListMusic className="w-3.5 h-3.5 text-accent" />
-          <span>Curated Collections</span>
-        </span>
-        <h1 className="text-3xl sm:text-4xl font-serif font-bold text-primary mb-3">
-          Topics &amp; Reading Playlists
+        <h1 className="text-3xl sm:text-4xl font-serif font-bold text-primary">
+          Archive
         </h1>
-        <p className="text-xs sm:text-sm text-secondary leading-relaxed">
-          Explore curated article series and thematic collections organized by subject.
-        </p>
       </div>
 
       {topics.length === 0 ? (
         <div className="bg-[#FFFBF6] border border-[#E7C3AB]/60 rounded-3xl p-12 text-center max-w-xl mx-auto shadow-card">
           <ListMusic className="w-10 h-10 text-accent mx-auto mb-3 opacity-80" />
-          <h2 className="text-lg font-bold text-primary mb-1">No Topic Playlists Yet</h2>
-          <p className="text-xs sm:text-sm text-secondary">
-            Curated reading playlists will appear here soon.
-          </p>
+          <h2 className="text-lg font-bold text-primary">No Archive Yet</h2>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">

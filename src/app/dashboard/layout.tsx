@@ -15,6 +15,7 @@ import {
   Mic,
   Film,
   ListMusic,
+  Inbox,
   LogOut,
   Loader2,
 } from "lucide-react";
@@ -77,6 +78,7 @@ export default function DashboardLayout({
     { href: "/dashboard/archive", label: "Archive (Topics)", icon: ListMusic },
     { href: "/dashboard/categories", label: "Categories", icon: FolderTree },
     { href: "/dashboard/comments", label: "Responses", icon: MessageSquare },
+    { href: "/dashboard/feedback", label: "Feedback", icon: Inbox },
     { href: "/dashboard/subscribers", label: "Subscribers", icon: Users },
   ];
 
