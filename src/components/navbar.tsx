@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Search, Menu, X, LayoutDashboard, LogOut, ChevronDown, User } from "lucide-react";
-import { DEFAULT_SECTION_VISIBILITY, type Category, type SectionVisibility } from "@/lib/types";
+import { DEFAULT_NAV_ORDER, DEFAULT_SECTION_VISIBILITY, type Category, type SectionVisibility } from "@/lib/types";
 
 interface AuthUser {
   email: string;
@@ -22,6 +22,7 @@ export function Navbar() {
   const [searchQuery, setSearchQuery] = useState("");
   const [categories, setCategories] = useState<Category[]>([]);
   const [sections, setSections] = useState<SectionVisibility>(DEFAULT_SECTION_VISIBILITY);
+  const [navOrder, setNavOrder] = useState<string[]>(DEFAULT_NAV_ORDER);
   const pathname = usePathname();
   const router = useRouter();
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -57,7 +58,10 @@ export function Navbar() {
     const fetchSections = () => {
       fetch("/api/settings/sections")
         .then((r) => r.json())
-        .then((d) => { if (d.visibility) setSections(d.visibility); })
+        .then((d) => {
+          if (d.visibility) setSections(d.visibility);
+          if (Array.isArray(d.navOrder)) setNavOrder(d.navOrder);
+        })
         .catch(() => {});
     };
     fetchSections();
@@ -306,89 +310,54 @@ export function Navbar() {
         <div className="border-t border-[#E7C3AB]/40 bg-[#FAF2E7]/85 backdrop-blur-sm hidden md:block">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <nav className="flex items-center space-x-1 overflow-x-auto py-2 scrollbar-none text-xs font-semibold uppercase tracking-wider text-secondary">
-              <Link
-                href="/"
-                className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors ${
-                  pathname === "/" ? "text-accent bg-accent-light font-bold" : "hover:text-accent hover:bg-accent-light/40"
-                }`}
-              >
-                Home
-              </Link>
-
-              {sections.about && (
-                <Link
-                  href="/about"
-                  className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors ${
-                    pathname === "/about" ? "text-accent bg-accent-light font-bold" : "hover:text-accent hover:bg-accent-light/40"
-                  }`}
-                >
-                  About
-                </Link>
-              )}
-
-              {sections.issues && (
-                <Link
-                  href="/issues"
-                  className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors ${
-                    pathname.startsWith("/issue") ? "text-accent bg-accent-light font-bold" : "hover:text-accent hover:bg-accent-light/40"
-                  }`}
-                >
-                  Issues
-                </Link>
-              )}
-
-              {sections.podcasts && (
-                <Link
-                  href="/podcasts"
-                  className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors ${
-                    pathname.startsWith("/podcasts") ? "text-accent bg-accent-light font-bold" : "hover:text-accent hover:bg-accent-light/40"
-                  }`}
-                >
-                  Podcasts
-                </Link>
-              )}
-
-              {sections.documentaries && (
-                <Link
-                  href="/documentaries"
-                  className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors ${
-                    pathname.startsWith("/documentaries") ? "text-accent bg-accent-light font-bold" : "hover:text-accent hover:bg-accent-light/40"
-                  }`}
-                >
-                  Documentaries
-                </Link>
-              )}
-
-              {sections.topics && (
-                <Link
-                  href="/topics"
-                  className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors ${
-                    pathname.startsWith("/topics") ? "text-accent bg-accent-light font-bold" : "hover:text-accent hover:bg-accent-light/40"
-                  }`}
-                >
-                  Archive
-                </Link>
-              )}
-
-              {categories
-                .filter((cat) => {
+              {(() => {
+                const items: Array<{ key: string; href: string; label: string; active: boolean }> = [
+                  { key: "home", href: "/", label: "Home", active: pathname === "/" },
+                ];
+                if (sections.about) {
+                  items.push({ key: "about", href: "/about", label: "About", active: pathname === "/about" });
+                }
+                if (sections.issues) {
+                  items.push({ key: "issues", href: "/issues", label: "Issues", active: pathname.startsWith("/issue") });
+                }
+                if (sections.podcasts) {
+                  items.push({ key: "podcasts", href: "/podcasts", label: "Podcasts", active: pathname.startsWith("/podcasts") });
+                }
+                if (sections.documentaries) {
+                  items.push({ key: "documentaries", href: "/documentaries", label: "Documentaries", active: pathname.startsWith("/documentaries") });
+                }
+                if (sections.topics) {
+                  items.push({ key: "topics", href: "/topics", label: "Archive", active: pathname.startsWith("/topics") });
+                }
+                for (const cat of categories) {
                   const s = cat.slug.toLowerCase();
-                  return s !== "podcast" && s !== "podcasts";
-                })
-                .map((cat) => (
+                  if (s === "podcast" || s === "podcasts") continue;
+                  items.push({
+                    key: `category:${s}`,
+                    href: `/category/${cat.slug}`,
+                    label: cat.name,
+                    active: pathname === `/category/${cat.slug}`,
+                  });
+                }
+
+                const orderIndex = (k: string) => {
+                  const idx = navOrder.indexOf(k);
+                  return idx === -1 ? Number.MAX_SAFE_INTEGER : idx;
+                };
+                items.sort((a, b) => orderIndex(a.key) - orderIndex(b.key));
+
+                return items.map((item) => (
                   <Link
-                    key={cat.id}
-                    href={`/category/${cat.slug}`}
+                    key={item.key}
+                    href={item.href}
                     className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors ${
-                      pathname === `/category/${cat.slug}`
-                        ? "text-accent bg-accent-light font-bold"
-                        : "hover:text-accent hover:bg-accent-light/40"
+                      item.active ? "text-accent bg-accent-light font-bold" : "hover:text-accent hover:bg-accent-light/40"
                     }`}
                   >
-                    {cat.name}
+                    {item.label}
                   </Link>
-                ))}
-
+                ));
+              })()}
             </nav>
           </div>
         </div>

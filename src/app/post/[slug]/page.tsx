@@ -148,9 +148,17 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
 
         {/* Author Bio Card (Moved below content) */}
         <div className="bg-surface p-6 sm:p-8 rounded-3xl border border-gray-100 flex flex-col sm:flex-row items-center sm:items-start gap-5 sm:gap-6 text-center sm:text-left mt-12 mb-12 shadow-sm">
-          <div className="w-16 h-16 rounded-full bg-gradient-to-tr from-accent to-brand-azure text-white flex items-center justify-center font-bold text-xl flex-shrink-0 shadow-royal">
-            {post.author_name.charAt(0).toUpperCase()}
-          </div>
+          {post.author_image ? (
+            <img
+              src={post.author_image}
+              alt={post.author_name}
+              className="w-16 h-16 rounded-full object-cover flex-shrink-0 shadow-royal border border-[#E7C3AB]/60"
+            />
+          ) : (
+            <div className="w-16 h-16 rounded-full bg-gradient-to-tr from-accent to-brand-azure text-white flex items-center justify-center font-bold text-xl flex-shrink-0 shadow-royal">
+              {post.author_name.charAt(0).toUpperCase()}
+            </div>
+          )}
           <div className="flex-1">
             <span className="text-[11px] font-bold uppercase tracking-wider text-muted block mb-1">
               Author
@@ -158,8 +166,9 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
             <h3 className="font-bold text-lg text-primary mb-1">
               {post.author_name}
             </h3>
-            <p className="text-xs sm:text-sm text-secondary leading-relaxed mb-4">
-              Writer and contributor at Al Irshad. Exploring ideas at the intersection of philosophy, culture, and social reform.
+            <p className="text-xs sm:text-sm text-secondary leading-relaxed mb-4 font-malayalam">
+              {post.author_description ||
+                "Writer and contributor at Al Irshad. Exploring ideas at the intersection of philosophy, culture, and social reform."}
             </p>
             <Link
               href={`/author/${encodeURIComponent(post.author_name)}`}

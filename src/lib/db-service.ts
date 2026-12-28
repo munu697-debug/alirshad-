@@ -2,7 +2,7 @@ import { createClient } from './supabase/server';
 import { createAdminClient } from './supabase/admin';
 import { cookies } from 'next/headers';
 import { ADMIN_COOKIE, verifyAdminToken } from './auth';
-import { Post, Category, Comment, Subscriber, Issue, Podcast, Documentary, Topic, SectionVisibility, DEFAULT_SECTION_VISIBILITY, Feedback } from './types';
+import { Post, Category, Comment, Subscriber, Issue, Podcast, Documentary, Topic, SectionVisibility, DEFAULT_SECTION_VISIBILITY, DEFAULT_NAV_ORDER, Feedback } from './types';
 
 function isSupabaseConfigured(): boolean {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -960,6 +960,43 @@ export async function saveSectionVisibility(visibility: Partial<SectionVisibilit
 
   if (error) throw new Error('Could not save section visibility: ' + error.message);
   return next;
+}
+
+export async function getNavOrder(): Promise<string[]> {
+  if (!isSupabaseConfigured()) return DEFAULT_NAV_ORDER;
+
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from('site_settings')
+      .select('value')
+      .eq('key', 'nav_order')
+      .single();
+
+    if (error || !Array.isArray(data?.value) || data.value.length === 0) {
+      return DEFAULT_NAV_ORDER;
+    }
+
+    return data.value.map(String);
+  } catch {
+    return DEFAULT_NAV_ORDER;
+  }
+}
+
+export async function saveNavOrder(order: string[]): Promise<string[]> {
+  if (!isSupabaseConfigured()) throw new Error('Supabase is not configured on the server.');
+
+  const cleaned = order.map((item) => String(item).trim()).filter(Boolean);
+  const supabase = createAdminClient();
+  const { error } = await supabase
+    .from('site_settings')
+    .upsert(
+      { key: 'nav_order', value: cleaned, updated_at: new Date().toISOString() },
+      { onConflict: 'key' }
+    );
+
+  if (error) throw new Error('Could not save navigation order: ' + error.message);
+  return cleaned;
 }
 
 export async function getFeedbacks(): Promise<Feedback[]> {

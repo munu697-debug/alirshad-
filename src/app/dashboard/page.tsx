@@ -7,17 +7,19 @@ import {
   PlusCircle,
   ArrowUpRight,
 } from "lucide-react";
-import { getPosts, getAllSubscribers, getSectionVisibility } from "@/lib/db-service";
+import { getPosts, getAllSubscribers, getSectionVisibility, getNavOrder, getCategories } from "@/lib/db-service";
 import { SectionVisibilityCard } from "@/components/section-visibility-card";
 import { formatDate } from "@/lib/utils";
 
 export const revalidate = 0;
 
 export default async function DashboardOverview() {
-  const [posts, subscribers, sectionVisibility] = await Promise.all([
+  const [posts, subscribers, sectionVisibility, navOrder, categories] = await Promise.all([
     getPosts({ status: "all" }),
     getAllSubscribers(),
     getSectionVisibility(),
+    getNavOrder(),
+    getCategories(),
   ]);
 
   const totalViews = posts.reduce((acc, p) => acc + (p.views_count || 0), 0);
@@ -83,8 +85,12 @@ export default async function DashboardOverview() {
         </div>
       </div>
 
-      {/* Public Section Visibility Controls */}
-      <SectionVisibilityCard initialVisibility={sectionVisibility} />
+      {/* Public Section Visibility & Page Order Controls */}
+      <SectionVisibilityCard
+        initialVisibility={sectionVisibility}
+        initialNavOrder={navOrder}
+        categories={categories}
+      />
 
       {/* Recent Articles Table */}
       <div className="bg-white rounded-3xl border border-gray-100 shadow-xs p-6">

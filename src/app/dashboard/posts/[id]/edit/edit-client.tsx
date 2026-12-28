@@ -27,6 +27,8 @@ export default function EditPostClient({ initialPost }: EditPostClientProps) {
   const [content, setContent] = useState(initialPost.content);
   const [featuredImage, setFeaturedImage] = useState(initialPost.featured_image);
   const [authorName, setAuthorName] = useState(initialPost.author_name);
+  const [authorImage, setAuthorImage] = useState(initialPost.author_image || "");
+  const [authorDescription, setAuthorDescription] = useState(initialPost.author_description || "");
   const [categoryId, setCategoryId] = useState(initialPost.category_id || "");
   const [issueId, setIssueId] = useState(initialPost.issue_id || "");
   const [isCoverStory, setIsCoverStory] = useState(Boolean(initialPost.is_cover_story));
@@ -65,6 +67,8 @@ export default function EditPostClient({ initialPost }: EditPostClientProps) {
       content: content.trim(),
       featured_image: featuredImage,
       author_name: authorName.trim(),
+      author_image: authorImage.trim() || null,
+      author_description: authorDescription.trim() || null,
       category_id: categoryId || null,
       category_name: categoryObj?.name || initialPost.category_name,
       category_slug: categoryObj?.slug || initialPost.category_slug,
@@ -291,15 +295,36 @@ export default function EditPostClient({ initialPost }: EditPostClientProps) {
               </select>
             </div>
 
-            <div>
-              <label className="block text-xs font-semibold text-primary mb-1.5">Author Name</label>
-              <input
-                type="text"
-                required
-                value={authorName}
-                onChange={(e) => setAuthorName(e.target.value)}
-                className="w-full px-3 py-2 text-xs bg-white border border-gray-200 rounded-xl focus:outline-none focus:border-accent"
+            <div className="space-y-4 pt-2 border-t border-gray-100">
+              <div>
+                <label className="block text-xs font-semibold text-primary mb-1.5">Author Name</label>
+                <input
+                  type="text"
+                  required
+                  value={authorName}
+                  onChange={(e) => setAuthorName(e.target.value)}
+                  className="w-full px-3 py-2 text-xs bg-white border border-gray-200 rounded-xl focus:outline-none focus:border-accent"
+                />
+              </div>
+
+              <ImageUploader
+                value={authorImage}
+                onChange={setAuthorImage}
+                label="Author Photo (Optional)"
               />
+
+              <div>
+                <label className="block text-xs font-semibold text-primary mb-1.5">
+                  Author Description (Optional)
+                </label>
+                <textarea
+                  rows={3}
+                  value={authorDescription}
+                  onChange={(e) => setAuthorDescription(e.target.value)}
+                  placeholder="Short bio about the author..."
+                  className="w-full px-3 py-2 text-xs bg-white border border-gray-200 rounded-xl focus:outline-none focus:border-accent font-malayalam resize-y"
+                />
+              </div>
             </div>
 
             <div>

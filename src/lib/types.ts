@@ -47,6 +47,8 @@ export interface Post {
   featured_image: string;
   author_id?: string;
   author_name: string;
+  author_image?: string;
+  author_description?: string;
   author?: Profile;
   category_id?: string;
   category_name?: string;
@@ -146,6 +148,18 @@ export const DEFAULT_SECTION_VISIBILITY: SectionVisibility = {
   topics: true,
   about: true,
 };
+
+export const DEFAULT_NAV_ORDER: string[] = [
+  "home",
+  "issues",
+  "category:article",
+  "category:essay",
+  "category:interview",
+  "documentaries",
+  "podcasts",
+  "topics",
+  "about",
+];
 
 export interface Feedback {
   id: string;
