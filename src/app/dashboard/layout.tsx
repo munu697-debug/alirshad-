@@ -18,6 +18,7 @@ import {
   Inbox,
   LogOut,
   Loader2,
+  PenTool,
 } from "lucide-react";
 
 export default function DashboardLayout({
@@ -77,6 +78,7 @@ export default function DashboardLayout({
     { href: "/dashboard/documentaries", label: "Documentaries", icon: Film },
     { href: "/dashboard/archive", label: "Archive (Topics)", icon: ListMusic },
     { href: "/dashboard/categories", label: "Categories", icon: FolderTree },
+    { href: "/dashboard/authors", label: "Authors", icon: PenTool },
     { href: "/dashboard/comments", label: "Responses", icon: MessageSquare },
     { href: "/dashboard/feedback", label: "Feedback", icon: Inbox },
     { href: "/dashboard/subscribers", label: "Subscribers", icon: Users },

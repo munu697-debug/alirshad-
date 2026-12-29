@@ -2,7 +2,7 @@ import { createClient } from './supabase/server';
 import { createAdminClient } from './supabase/admin';
 import { cookies } from 'next/headers';
 import { ADMIN_COOKIE, verifyAdminToken } from './auth';
-import { Post, Category, Comment, Subscriber, Issue, Podcast, Documentary, Topic, SectionVisibility, DEFAULT_SECTION_VISIBILITY, DEFAULT_NAV_ORDER, Feedback } from './types';
+import { Post, Category, Author, Comment, Subscriber, Issue, Podcast, Documentary, Topic, SectionVisibility, DEFAULT_SECTION_VISIBILITY, DEFAULT_NAV_ORDER, Feedback } from './types';
 
 function isSupabaseConfigured(): boolean {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -569,6 +569,59 @@ export async function deleteCategory(id: string): Promise<boolean> {
   try {
     const supabase = createAdminClient();
     const { error } = await supabase.from('categories').delete().eq('id', id);
+    return !error;
+  } catch {
+    return false;
+  }
+}
+
+export async function getAuthors(): Promise<Author[]> {
+  if (!isSupabaseConfigured()) return [];
+
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from('authors')
+      .select('*')
+      .order('name', { ascending: true });
+
+    if (error || !data) return [];
+    return data as Author[];
+  } catch (err: any) {
+    if (err?.digest === 'DYNAMIC_SERVER_USAGE') throw err;
+    return [];
+  }
+}
+
+export async function saveAuthor(data: Partial<Author>): Promise<Author | null> {
+  if (!isSupabaseConfigured()) throw new Error('Supabase is not configured on the server.');
+
+  try {
+    const supabase = createAdminClient();
+    const row = {
+      name: data.name,
+      photo_url: data.photo_url || null,
+      bio: data.bio || null,
+      updated_at: new Date().toISOString(),
+    };
+    const query = data.id
+      ? supabase.from('authors').update(row).eq('id', data.id)
+      : supabase.from('authors').insert(row);
+    const { data: saved, error } = await query.select().single();
+    if (error) throw new Error('Could not save author: ' + error.message);
+    return saved as Author;
+  } catch (err) {
+    console.error('saveAuthor exception:', err);
+    throw err;
+  }
+}
+
+export async function deleteAuthor(id: string): Promise<boolean> {
+  if (!isSupabaseConfigured()) return false;
+
+  try {
+    const supabase = createAdminClient();
+    const { error } = await supabase.from('authors').delete().eq('id', id);
     return !error;
   } catch {
     return false;

@@ -168,3 +168,12 @@ export interface Feedback {
   is_read: boolean;
   created_at: string;
 }
+
+export interface Author {
+  id: string;
+  name: string;
+  photo_url?: string;
+  bio?: string;
+  created_at?: string;
+  updated_at?: string;
+}

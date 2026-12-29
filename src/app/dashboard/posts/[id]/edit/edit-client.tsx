@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Save, Trash2, Loader2, Archive, ArchiveRestore } from "lucide-react";
 import Link from "next/link";
-import { Post, Category, Issue } from "@/lib/types";
+import { Post, Category, Issue, Author } from "@/lib/types";
 import { TiptapEditor } from "@/components/tiptap-editor";
 import { ImageUploader } from "@/components/image-uploader";
 import { calculateReadingTime } from "@/lib/utils";
@@ -20,6 +20,8 @@ export default function EditPostClient({ initialPost }: EditPostClientProps) {
   const [archiving, setArchiving] = useState(false);
   const [categories, setCategories] = useState<Category[]>([]);
   const [issues, setIssues] = useState<Issue[]>([]);
+  const [authors, setAuthors] = useState<Author[]>([]);
+  const [selectedAuthorId, setSelectedAuthorId] = useState("");
 
   const [title, setTitle] = useState(initialPost.title);
   const [slug, setSlug] = useState(initialPost.slug);
@@ -46,7 +48,31 @@ export default function EditPostClient({ initialPost }: EditPostClientProps) {
       .then((r) => r.json())
       .then((d) => { if (d.issues) setIssues(d.issues); })
       .catch(() => {});
-  }, []);
+
+    fetch("/api/authors")
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.authors) {
+          setAuthors(d.authors);
+          const matched = (d.authors as Author[]).find(
+            (a) => a.name.trim().toLowerCase() === initialPost.author_name.trim().toLowerCase()
+          );
+          if (matched) setSelectedAuthorId(matched.id);
+        }
+      })
+      .catch(() => {});
+  }, [initialPost.author_name]);
+
+  const handleSelectAuthor = (id: string) => {
+    setSelectedAuthorId(id);
+    if (!id) return;
+    const found = authors.find((a) => a.id === id);
+    if (found) {
+      setAuthorName(found.name);
+      setAuthorImage(found.photo_url || "");
+      setAuthorDescription(found.bio || "");
+    }
+  };
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -297,13 +323,43 @@ export default function EditPostClient({ initialPost }: EditPostClientProps) {
 
             <div className="space-y-4 pt-2 border-t border-gray-100">
               <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="block text-xs font-semibold text-primary">
+                    Select Saved Author
+                  </label>
+                  <Link
+                    href="/dashboard/authors"
+                    target="_blank"
+                    className="text-[10px] text-accent hover:underline"
+                  >
+                    Manage Authors
+                  </Link>
+                </div>
+                <select
+                  value={selectedAuthorId}
+                  onChange={(e) => handleSelectAuthor(e.target.value)}
+                  className="w-full px-3 py-2 text-xs bg-white border border-gray-200 rounded-xl focus:outline-none focus:border-accent font-malayalam"
+                >
+                  <option value="">-- Custom / Enter Manually --</option>
+                  {authors.map((a) => (
+                    <option key={a.id} value={a.id}>
+                      {a.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
                 <label className="block text-xs font-semibold text-primary mb-1.5">Author Name</label>
                 <input
                   type="text"
                   required
                   value={authorName}
-                  onChange={(e) => setAuthorName(e.target.value)}
-                  className="w-full px-3 py-2 text-xs bg-white border border-gray-200 rounded-xl focus:outline-none focus:border-accent"
+                  onChange={(e) => {
+                    setAuthorName(e.target.value);
+                    setSelectedAuthorId("");
+                  }}
+                  className="w-full px-3 py-2 text-xs bg-white border border-gray-200 rounded-xl focus:outline-none focus:border-accent font-malayalam"
                 />
               </div>
 

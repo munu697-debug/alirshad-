@@ -27,12 +27,9 @@ export default async function PodcastsPage() {
           <Mic className="w-3.5 h-3.5 text-accent" />
           <span>Al Irshad Podcasts</span>
         </span>
-        <h1 className="text-3xl sm:text-4xl font-serif font-bold text-primary mb-3">
+        <h1 className="text-3xl sm:text-4xl font-serif font-bold text-primary">
           Conversations &amp; Dialogues
         </h1>
-        <p className="text-xs sm:text-sm text-secondary leading-relaxed">
-          Watch our latest video podcasts, cultural discussions, and reflections directly here.
-        </p>
       </div>
 
       {podcasts.length === 0 ? (
