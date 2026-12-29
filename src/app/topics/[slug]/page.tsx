@@ -87,8 +87,16 @@ export default async function TopicDetailPage({ params }: TopicDetailProps) {
                     {post.title}
                   </h2>
                   <div className="flex flex-wrap items-center gap-3 text-xs text-muted mt-1.5">
-                    <span className="inline-flex items-center gap-1">
-                      <User className="w-3 h-3 text-accent" />
+                    <span className="inline-flex items-center gap-1.5">
+                      {post.author_image ? (
+                        <img
+                          src={post.author_image}
+                          alt={post.author_name}
+                          className="w-4 h-4 rounded-full object-cover flex-shrink-0 border border-[#E7C3AB]/60"
+                        />
+                      ) : (
+                        <User className="w-3 h-3 text-accent" />
+                      )}
                       {post.author_name}
                     </span>
                     <span className="inline-flex items-center gap-1">

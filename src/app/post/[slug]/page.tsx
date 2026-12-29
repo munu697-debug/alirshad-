@@ -78,9 +78,17 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
         <div className="flex flex-wrap justify-center items-center gap-4 sm:gap-6 text-xs sm:text-sm text-secondary font-medium">
           <Link
             href={`/author/${encodeURIComponent(post.author_name)}`}
-            className="flex items-center gap-1.5 hover:text-accent transition-colors"
+            className="flex items-center gap-2 hover:text-accent transition-colors"
           >
-            <User className="w-4 h-4 text-accent" />
+            {post.author_image ? (
+              <img
+                src={post.author_image}
+                alt={post.author_name}
+                className="w-6 h-6 sm:w-7 sm:h-7 rounded-full object-cover flex-shrink-0 border border-[#E7C3AB]/60 shadow-sm"
+              />
+            ) : (
+              <User className="w-4 h-4 text-accent" />
+            )}
             <span>{post.author_name}</span>
           </Link>
           <span className="flex items-center gap-1.5">

@@ -115,7 +115,24 @@ export async function getPostBySlug(slug: string): Promise<Post | null> {
       .eq('slug', decodeURIComponent(slug))
       .single();
     if (error) return null;
-    return withCategory(data);
+    const post = withCategory(data);
+    if (post && post.author_name && (!post.author_image || !post.author_description)) {
+      const { data: authorRow } = await supabase
+        .from('authors')
+        .select('photo_url, bio')
+        .ilike('name', post.author_name.trim())
+        .maybeSingle();
+
+      if (authorRow) {
+        if (!post.author_image && authorRow.photo_url) {
+          post.author_image = authorRow.photo_url;
+        }
+        if (!post.author_description && authorRow.bio) {
+          post.author_description = authorRow.bio;
+        }
+      }
+    }
+    return post;
   } catch (err: any) {
     if (err?.digest === 'DYNAMIC_SERVER_USAGE') throw err;
     return null;
@@ -133,7 +150,24 @@ export async function getPostById(id: string): Promise<Post | null> {
       .eq('id', id)
       .single();
     if (error) return null;
-    return withCategory(data);
+    const post = withCategory(data);
+    if (post && post.author_name && (!post.author_image || !post.author_description)) {
+      const { data: authorRow } = await supabase
+        .from('authors')
+        .select('photo_url, bio')
+        .ilike('name', post.author_name.trim())
+        .maybeSingle();
+
+      if (authorRow) {
+        if (!post.author_image && authorRow.photo_url) {
+          post.author_image = authorRow.photo_url;
+        }
+        if (!post.author_description && authorRow.bio) {
+          post.author_description = authorRow.bio;
+        }
+      }
+    }
+    return post;
   } catch (err: any) {
     if (err?.digest === 'DYNAMIC_SERVER_USAGE') throw err;
     return null;

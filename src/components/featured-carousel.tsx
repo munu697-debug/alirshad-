@@ -77,8 +77,16 @@ export function FeaturedCarousel({ posts }: FeaturedCarouselProps) {
 
           {/* Author */}
           <div className="flex items-center gap-2 text-xs text-gray-300">
-            <span className="flex items-center gap-1 font-medium">
-              <User className="w-3.5 h-3.5 text-accent" />
+            <span className="flex items-center gap-1.5 font-medium">
+              {currentPost.author_image ? (
+                <img
+                  src={currentPost.author_image}
+                  alt={currentPost.author_name}
+                  className="w-5 h-5 rounded-full object-cover flex-shrink-0 border border-white/30"
+                />
+              ) : (
+                <User className="w-3.5 h-3.5 text-accent" />
+              )}
               {currentPost.author_name}
             </span>
           </div>
